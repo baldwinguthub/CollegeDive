@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>College Dive | Live Tracker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: #061729;
+}
+
+header {
+  padding: 18px 30px;
+  background: #071525;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-bottom: 2px solid #1c789d;
+}
+
+h1 {
+  font-size: 30px;
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #8bb9cd;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.badge {
+  background: #17384e;
+  border-radius: 30px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.status-line {
+  text-align: center;
+  padding: 10px;
+  background: #102d42;
+  font-size: 14px;
+}
+
+.ocean {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 570px;
+  background:
+    linear-gradient(
+      to bottom,
+      #1589b5 0%,
+      #07527d 35%,
+      #092e58 65%,
+      #061529 100%
+    );
+}
+
+.lane {
+  position: relative;
+  height: 570px;
+  min-width: 0;
+  border-right: 1px solid rgba(255,255,255,.25);
+  overflow: hidden;
+}
+
+.team-label {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  text-align: center;
+  padding: 15px 3px;
+  background: rgba(3,19,37,.78);
+  z-index: 5;
+}
+
+.team-name {
+  font-size: clamp(11px, 1.4vw, 19px);
+  font-weight: bold;
+}
+
+.score {
+  color: #ffd76a;
+  font-size: clamp(13px, 2vw, 26px);
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.question {
+  font-size: 11px;
+  color: #beddeb;
+  margin-top: 5px;
+}
+
+.shrimp {
+  position: absolute;
+  left: 50%;
+  top: 105px;
+  transform: translateX(-50%);
+  font-size: clamp(26px, 4vw, 52px);
+  transition: top 1.5s ease-in-out;
+  z-index: 3;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.4));
+}
+
+.shrimp::after {
+  content: "●";
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  font-size: 9px;
+  color: #fff;
+  opacity: .65;
+}
+
+.depth-marker {
+  position: absolute;
+  right: 4px;
+  font-size: 10px;
+  color: rgba(255,255,255,.5);
+}
+
+.marker-one { top: 25%; }
+.marker-two { top: 50%; }
+.marker-three { top: 75%; }
+
+.seafloor {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 35px;
+  background: #16414b;
+  border-top: 3px solid #327884;
+}
+
+.team-status {
+  position: absolute;
+  bottom: 41px;
+  left: 3px;
+  right: 3px;
+  text-align: center;
+  padding: 7px 2px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: rgba(0,0,0,.45);
+}
+
+.bubbles {
+  position: absolute;
+  left: 22%;
+  top: 20%;
+  opacity: .2;
+  font-size: 30px;
+  line-height: 3;
+  pointer-events: none;
+}
+
+.controls {
+  margin: 20px auto;
+  max-width: 1000px;
+  padding: 22px;
+  border-radius: 15px;
+  background: #10283c;
+}
+
+.controls h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+button, select, input {
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+button {
+  background: #16a1cb;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #087ca2;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #31566b;
+}
+
+.danger {
+  background: #99424a;
+}
+
+select, input {
+  background: #071525;
+  color: white;
+  border: 1px solid #44748d;
+}
+
+input[type=number] {
+  width: 105px;
+}
+
+.legend {
+  text-align: center;
+  padding: 15px;
+  color: #b4cbd6;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .ocean {
+    min-height: 440px;
+  }
+
+  .lane {
+    height: 440px;
+  }
+
+  .shrimp {
+    font-size: 26px;
+  }
+
+  .team-status {
+    font-size: 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>COLLEGE DIVE</h1>
+    <div class="subtitle">
+      LIVE OCEAN TRACKER | THE RACE TO 700
+    </div>
+  </div>
+
+  <div class="badge" id="connectionBadge">
+    DEMO MODE
+  </div>
+</header>
+
+<div class="status-line" id="gameStatus">
+  Seven teams. Seven questions. How deep can you dive?
+</div>
+
+<main class="ocean" id="ocean"></main>
+
+<div class="legend">
+  Surface: 0 points |
+  Ocean Floor: 700 points |
+  Every team starts at the surface.
+</div>
+
+<section class="controls" id="testControls">
+
+  <h2>TEST CONTROL ROOM</h2>
+
+  <p>
+    These controls allow you to test the shrimp movements
+    before connecting the actual College Dive game.
+  </p>
+
+  <div class="control-row">
+
+    <label for="teamSelect">Team</label>
+
+    <select id="teamSelect">
+      <option value="1">Team 1</option>
+      <option value="2">Team 2</option>
+      <option value="3">Team 3</option>
+      <option value="4">Team 4</option>
+      <option value="5">Team 5</option>
+      <option value="6">Team 6</option>
+      <option value="7">Team 7</option>
+    </select>
+
+    <label for="pointsInput">Total points</label>
+
+    <input
+      id="pointsInput"
+      type="number"
+      min="0"
+      max="700"
+      value="100"
+    >
+
+    <label for="questionInput">Question</label>
+
+    <select id="questionInput">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+    </select>
+
+    <label for="statusSelect">Status</label>
+
+    <select id="statusSelect">
+      <option value="Thinking">Thinking</option>
+      <option value="Submitted">Submitted</option>
+      <option value="Finished">Finished</option>
+      <option value="Waiting">Waiting</option>
+    </select>
+
+    <button id="updateButton">Update Team</button>
+
+  </div>
+
+  <div class="control-row">
+
+    <button id="roundButton">
+      Simulate One Round
+    </button>
+
+    <button class="secondary" id="randomButton">
+      Randomize All Teams
+    </button>
+
+    <button class="danger" id="resetButton">
+      Reset Tracker
+    </button>
+
+    <button class="secondary" id="hideButton">
+      Hide Test Controls
+    </button>
+
+  </div>
+
+  <p id="controlMessage" aria-live="polite"></p>
+
+</section>
+
+<script type="module">
+
+/*
+  COLLEGE DIVE LIVE TRACKER
+
+  DEMO MODE:
+  Works immediately without Firebase.
+
+  LIVE MODE:
+  Add your Firebase configuration below.
+
+  IMPORTANT:
+  Use the same configuration in your game.
+*/
+
+const firebaseConfig = {
+
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  appId: ""
+
+};
+
+const GAME_ROOM = "college-dive-test";
+
+const MAX_SCORE = 700;
+
+const teams = {};
+
+for (let i = 1; i <= 7; i++) {
+
+  teams[i] = {
+    name: "Team " + i,
+    score: 0,
+    question: 1,
+    status: "Waiting"
+  };
+
+}
+
+let liveDatabase = null;
+let liveRef = null;
+let firebaseUpdate = null;
+
+const ocean = document.getElementById("ocean");
+
+function clamp(value, min, max) {
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) return min;
+
+  return Math.min(max, Math.max(min, number));
+
+}
+
+function normalizeTeam(data, id) {
+
+  return {
+    name: String(data?.name || "Team " + id).slice(0, 24),
+    score: clamp(data?.score, 0, MAX_SCORE),
+    question: clamp(data?.question, 1, 7),
+    status: String(data?.status || "Waiting").slice(0, 35)
+  };
+
+}
+
+function createLanes() {
+
+  ocean.replaceChildren();
+
+  for (let i = 1; i <= 7; i++) {
+
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    lane.id = "lane-" + i;
+
+    lane.innerHTML = `
+      <div class="team-label">
+        <div class="team-name"></div>
+        <div class="score"></div>
+        <div class="question"></div>
+      </div>
+
+      <div class="depth-marker marker-one">175</div>
+      <div class="depth-marker marker-two">350</div>
+      <div class="depth-marker marker-three">525</div>
+
+      <div class="bubbles">○<br>○<br>○</div>
+
+      <div class="shrimp">🦐</div>
+
+      <div class="team-status"></div>
+
+      <div class="seafloor"></div>
+    `;
+
+    ocean.appendChild(lane);
+
+  }
+
+}
+
+function render() {
+
+  for (let i = 1; i <= 7; i++) {
+
+    const team = teams[i];
+    const lane = document.getElementById("lane-" + i);
+
+    if (!lane) continue;
+
+    lane.querySelector(".team-name").textContent = team.name;
+
+    lane.querySelector(".score").textContent =
+      Math.round(team.score) + " pts";
+
+    lane.querySelector(".question").textContent =
+      "QUESTION " + team.question + " / 7";
+
+    lane.querySelector(".team-status").textContent =
+      team.status;
+
+    const shrimp = lane.querySelector(".shrimp");
+
+    const topStart = 105;
+    const bottomPadding = 86;
+
+    const availableDepth =
+      Math.max(0, lane.clientHeight - topStart - bottomPadding);
+
+    const progress = clamp(team.score, 0, MAX_SCORE) / MAX_SCORE;
+
+    shrimp.style.top =
+      (topStart + progress * availableDepth) + "px";
+
+  }
+
+  const scores = Object.values(teams).map(t => t.score);
+  const leader = Math.max(...scores);
+
+  document.getElementById("gameStatus").textContent =
+    "DEEPEST DIVE: " + Math.round(leader) +
+    " / 700 POINTS";
+
+}
+
+function receiveUpdate(id, data) {
+
+  id = Number(id);
+
+  if (!Number.isInteger(id) || id < 1 || id > 7) return;
+
+  teams[id] = normalizeTeam(data, id);
+
+  render();
+
+}
+
+async function sendUpdate(id, data) {
+
+  id = Number(id);
+
+  if (!Number.isInteger(id) || id < 1 || id > 7) {
+    throw new Error("Invalid team");
+  }
+
+  const clean = normalizeTeam(data, id);
+
+  if (liveDatabase && liveRef && firebaseUpdate) {
+
+    await firebaseUpdate(
+      liveRef(liveDatabase, GAME_ROOM + "/teams/" + id),
+      clean
+    );
+
+  } else {
+
+    receiveUpdate(id, clean);
+
+  }
+
+}
+
+function setMessage(message) {
+
+  document.getElementById("controlMessage").textContent =
+    message;
+
+}
+
+document.getElementById("updateButton")
+  .addEventListener("click", async () => {
+
+    const id = Number(document.getElementById("teamSelect").value);
+
+    const data = {
+      name: teams[id].name,
+      score: document.getElementById("pointsInput").value,
+      question: document.getElementById("questionInput").value,
+      status: document.getElementById("statusSelect").value
+    };
+
+    try {
+
+      await sendUpdate(id, data);
+      setMessage("Team " + id + " updated.");
+
+    } catch (error) {
+
+      setMessage("Update failed: " + error.message);
+
+    }
+
+  });
+
+document.getElementById("roundButton")
+  .addEventListener("click", async () => {
+
+    const updates = [];
+
+    for (let i = 1; i <= 7; i++) {
+
+      const current = teams[i];
+
+      const newScore = Math.min(
+        MAX_SCORE,
+        current.score + [10, 15, 30, 60, 85, 100][
+          Math.floor(Math.random() * 6)
+        ]
+      );
+
+      updates.push(sendUpdate(i, {
+        ...current,
+        score: newScore,
+        question: Math.min(7, current.question + 1),
+        status: "Submitted"
+      }));
+
+    }
+
+    try {
+      await Promise.all(updates);
+      setMessage("Round simulated.");
+    } catch (error) {
+      setMessage(error.message);
+    }
+
+  });
+
+document.getElementById("randomButton")
+  .addEventListener("click", async () => {
+
+    try {
+
+      await Promise.all(
+        Array.from({length: 7}, (_, index) => {
+
+          const id = index + 1;
+
+          return sendUpdate(id, {
+            name: teams[id].name,
+            score: Math.floor(Math.random() * 701),
+            question: Math.ceil(Math.random() * 7),
+            status: "Thinking"
+          });
+
+        })
+      );
+
+      setMessage("Scores randomized.");
+
+    } catch (error) {
+      setMessage(error.message);
+    }
+
+  });
+
+document.getElementById("resetButton")
+  .addEventListener("click", async () => {
+
+    if (!confirm("Reset all seven teams to zero?")) return;
+
+    try {
+
+      await Promise.all(
+        Array.from({length: 7}, (_, index) => {
+
+          const id = index + 1;
+
+          return sendUpdate(id, {
+            name: teams[id].name,
+            score: 0,
+            question: 1,
+            status: "Waiting"
+          });
+
+        })
+      );
+
+      setMessage("Tracker reset.");
+
+    } catch (error) {
+      setMessage(error.message);
+    }
+
+  });
+
+document.getElementById("hideButton")
+  .addEventListener("click", () => {
+
+    document.getElementById("testControls").hidden = true;
+
+  });
+
+window.addEventListener("resize", render);
+
+createLanes();
+render();
+
+/*
+  FIREBASE CONNECTION
+
+  This activates only when Firebase is configured.
+*/
+
+async function connectFirebase() {
+
+  if (!firebaseConfig.apiKey ||
+      !firebaseConfig.databaseURL ||
+      !firebaseConfig.projectId) {
+
+    return;
+
+  }
+
+  const version = "11.10.0";
+
+  try {
+
+    const appModule = await import(
+      `https://www.gstatic.com/firebasejs/${version}/firebase-app.js`
+    );
+
+    const authModule = await import(
+      `https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`
+    );
+
+    const dbModule = await import(
+      `https://www.gstatic.com/firebasejs/${version}/firebase-database.js`
+    );
+
+    const app = appModule.initializeApp(firebaseConfig);
+
+    const auth = authModule.getAuth(app);
+
+    await authModule.signInAnonymously(auth);
+
+    liveDatabase = dbModule.getDatabase(app);
+
+    liveRef = dbModule.ref;
+    firebaseUpdate = dbModule.update;
+
+    dbModule.onValue(
+      liveRef(liveDatabase, GAME_ROOM + "/teams"),
+
+      snapshot => {
+
+        const incoming = snapshot.val() || {};
+
+        for (let i = 1; i <= 7; i++) {
+
+          if (incoming[i]) {
+            receiveUpdate(i, incoming[i]);
+          } else {
+            receiveUpdate(i, {
+              name: "Team " + i,
+              score: 0,
+              question: 1,
+              status: "Waiting"
+            });
+          }
+
+        }
+
+        document.getElementById("connectionBadge")
+          .textContent = "LIVE CONNECTED";
+
+      },
+
+      error => {
+
+        document.getElementById("connectionBadge")
+          .textContent = "CONNECTION ERROR";
+
+        setMessage(error.message);
+
+      }
+    );
+
+  } catch (error) {
+
+    document.getElementById("connectionBadge")
+      .textContent = "CONNECTION ERROR";
+
+    setMessage(error.message);
+
+    console.error(error);
+
+  }
+
+}
+
+connectFirebase();
+
+</script>
+
+</body>
+</html>
