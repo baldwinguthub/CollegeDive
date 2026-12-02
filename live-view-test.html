@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>College Dive | Live Tracker</title>
+<title>College Dive | Live Tracker & Control Room</title>
 
 <style>
 * {
@@ -13,102 +13,155 @@
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  color: white;
+  font-family: Arial, Helvetica, sans-serif;
   background: #061729;
+  color: #eaf7ff;
 }
 
 header {
-  padding: 18px 30px;
   background: #071525;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
   border-bottom: 2px solid #1c789d;
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 h1 {
-  font-size: 30px;
   margin: 0;
+  font-size: 30px;
   letter-spacing: 2px;
 }
 
 .subtitle {
+  margin-top: 6px;
   color: #8bb9cd;
   font-size: 13px;
-  margin-top: 5px;
 }
 
 .badge {
   background: #17384e;
-  border-radius: 30px;
-  padding: 10px 16px;
-  font-size: 13px;
+  color: #bdeaff;
+  border: 1px solid #397897;
+  border-radius: 25px;
+  padding: 10px 15px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+button {
+  background: #16a1cb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #087ca2;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ffda75;
+  outline-offset: 2px;
+}
+
+.secondary {
+  background: #31566b;
+}
+
+.danger {
+  background: #99424a;
+}
+
+.success {
+  background: #16876b;
+}
+
+.top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .status-line {
+  padding: 13px 20px;
   text-align: center;
-  padding: 10px;
   background: #102d42;
   font-size: 14px;
+  font-weight: bold;
+  color: #d4f5ff;
 }
 
 .ocean {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   min-height: 570px;
-  background:
-    linear-gradient(
-      to bottom,
-      #1589b5 0%,
-      #07527d 35%,
-      #092e58 65%,
-      #061529 100%
-    );
+
+  background: linear-gradient(
+    to bottom,
+    #1589b5 0%,
+    #07527d 35%,
+    #092e58 65%,
+    #061529 100%
+  );
 }
 
 .lane {
-  position: relative;
   height: 570px;
   min-width: 0;
-  border-right: 1px solid rgba(255,255,255,.25);
+  position: relative;
+  border-right: 1px solid rgba(255,255,255,.22);
   overflow: hidden;
 }
 
 .team-label {
   position: absolute;
   top: 0;
+  left: 0;
   width: 100%;
   text-align: center;
   padding: 15px 3px;
-  background: rgba(3,19,37,.78);
+  background: rgba(3,19,37,.85);
   z-index: 5;
+  min-height: 100px;
 }
 
 .team-name {
   font-size: clamp(11px, 1.4vw, 19px);
   font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 .score {
   color: #ffd76a;
   font-size: clamp(13px, 2vw, 26px);
   font-weight: bold;
-  margin-top: 5px;
+  margin-top: 6px;
 }
 
 .question {
   font-size: 11px;
   color: #beddeb;
-  margin-top: 5px;
+  margin-top: 7px;
 }
 
 .shrimp {
   position: absolute;
   left: 50%;
-  top: 105px;
+  top: 110px;
   transform: translateX(-50%);
   font-size: clamp(26px, 4vw, 52px);
   transition: top 1.5s ease-in-out;
@@ -116,21 +169,11 @@ h1 {
   filter: drop-shadow(0 5px 8px rgba(0,0,0,.4));
 }
 
-.shrimp::after {
-  content: "●";
-  position: absolute;
-  left: 50%;
-  top: -13px;
-  font-size: 9px;
-  color: #fff;
-  opacity: .65;
-}
-
 .depth-marker {
   position: absolute;
   right: 4px;
   font-size: 10px;
-  color: rgba(255,255,255,.5);
+  color: rgba(255,255,255,.55);
 }
 
 .marker-one { top: 25%; }
@@ -155,103 +198,186 @@ h1 {
   padding: 7px 2px;
   border-radius: 8px;
   font-size: 11px;
-  background: rgba(0,0,0,.45);
-}
-
-.bubbles {
-  position: absolute;
-  left: 22%;
-  top: 20%;
-  opacity: .2;
-  font-size: 30px;
-  line-height: 3;
-  pointer-events: none;
-}
-
-.controls {
-  margin: 20px auto;
-  max-width: 1000px;
-  padding: 22px;
-  border-radius: 15px;
-  background: #10283c;
-}
-
-.controls h2 {
-  margin-top: 0;
-  font-size: 18px;
-}
-
-.control-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin: 12px 0;
-}
-
-button, select, input {
-  padding: 11px 14px;
-  border-radius: 8px;
-  font-size: 15px;
-}
-
-button {
-  background: #16a1cb;
-  border: none;
-  color: white;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-button:hover {
-  background: #087ca2;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.secondary {
-  background: #31566b;
-}
-
-.danger {
-  background: #99424a;
-}
-
-select, input {
-  background: #071525;
-  color: white;
-  border: 1px solid #44748d;
-}
-
-input[type=number] {
-  width: 105px;
+  background: rgba(0,0,0,.5);
 }
 
 .legend {
   text-align: center;
-  padding: 15px;
   color: #b4cbd6;
   font-size: 13px;
+  padding: 16px;
 }
 
-@media (max-width: 650px) {
-  .ocean {
-    min-height: 440px;
+.admin {
+  max-width: 1200px;
+  margin: 25px auto;
+  padding: 25px;
+  background: #10283c;
+  border: 1px solid #31556d;
+  border-radius: 14px;
+}
+
+.admin h2 {
+  font-size: 23px;
+  margin: 0 0 10px;
+  color: #65deef;
+}
+
+.admin-description {
+  color: #a5c2d4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+th {
+  text-align: left;
+  background: #081b2d;
+  color: #8ddded;
+  font-size: 13px;
+  padding: 14px 10px;
+}
+
+td {
+  padding: 12px 9px;
+  border-bottom: 1px solid #2e5066;
+  font-size: 14px;
+}
+
+tr:nth-child(even) {
+  background: #122f46;
+}
+
+input, select {
+  background: #061729;
+  color: white;
+  border: 1px solid #54788e;
+  border-radius: 5px;
+  padding: 9px;
+  font-size: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="number"] {
+  width: 95px;
+}
+
+.team-number {
+  font-weight: bold;
+  color: #ffd76a;
+}
+
+.status-pill {
+  border-radius: 20px;
+  padding: 7px 10px;
+  display: inline-block;
+  background: #31566b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status-pill.submitted {
+  background: #156c55;
+}
+
+.status-pill.finished {
+  background: #82631f;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.message {
+  margin-top: 16px;
+  min-height: 22px;
+  color: #8fe9d2;
+  font-size: 14px;
+}
+
+.summary {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.summary-card {
+  background: #081b2d;
+  border: 1px solid #31556d;
+  border-radius: 9px;
+  padding: 18px;
+  text-align: center;
+}
+
+.summary-number {
+  font-size: 26px;
+  color: #ffd76a;
+  font-weight: bold;
+}
+
+.summary-label {
+  color: #a5c2d4;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width: 700px) {
+  header {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 24px;
   }
 
   .lane {
     height: 440px;
   }
 
+  .ocean {
+    min-height: 440px;
+  }
+
   .shrimp {
-    font-size: 26px;
+    font-size: 25px;
   }
 
   .team-status {
     font-size: 9px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin {
+    padding: 15px;
+    margin: 15px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .shrimp {
+    transition: none;
   }
 }
 </style>
@@ -260,16 +386,30 @@ input[type=number] {
 <body>
 
 <header>
+
   <div>
     <h1>COLLEGE DIVE</h1>
     <div class="subtitle">
-      LIVE OCEAN TRACKER | THE RACE TO 700
+      LIVE OCEAN TRACKER | SEVEN TEAMS
     </div>
   </div>
 
-  <div class="badge" id="connectionBadge">
-    DEMO MODE
+  <div class="top-controls">
+
+    <span class="badge" id="connectionBadge">
+      DEMO MODE
+    </span>
+
+    <button id="audienceButton">
+      SHOW AUDIENCE VIEW
+    </button>
+
+    <button id="adminButton" class="secondary" hidden>
+      ADMIN CONTROL ROOM
+    </button>
+
   </div>
+
 </header>
 
 <div class="status-line" id="gameStatus">
@@ -279,106 +419,108 @@ input[type=number] {
 <main class="ocean" id="ocean"></main>
 
 <div class="legend">
-  Surface: 0 points |
-  Ocean Floor: 700 points |
-  Every team starts at the surface.
+  SURFACE: 0 POINTS |
+  OCEAN FLOOR: 700 POINTS |
+  THE DEEPER, THE BETTER!
 </div>
 
-<section class="controls" id="testControls">
+<section class="admin" id="adminPanel">
 
-  <h2>TEST CONTROL ROOM</h2>
+  <h2>🎮 ADMIN CONTROL ROOM</h2>
 
-  <p>
-    These controls allow you to test the shrimp movements
-    before connecting the actual College Dive game.
+  <p class="admin-description">
+    Monitor and manage all seven teams.
+    Change scores, question numbers, or statuses.
+    Save individual teams or save all seven simultaneously.
   </p>
 
-  <div class="control-row">
+  <div class="summary">
 
-    <label for="teamSelect">Team</label>
+    <div class="summary-card">
+      <div class="summary-number" id="totalTeams">7</div>
+      <div class="summary-label">TEAMS</div>
+    </div>
 
-    <select id="teamSelect">
-      <option value="1">Team 1</option>
-      <option value="2">Team 2</option>
-      <option value="3">Team 3</option>
-      <option value="4">Team 4</option>
-      <option value="5">Team 5</option>
-      <option value="6">Team 6</option>
-      <option value="7">Team 7</option>
-    </select>
+    <div class="summary-card">
+      <div class="summary-number" id="completedTeams">0</div>
+      <div class="summary-label">FINISHED</div>
+    </div>
 
-    <label for="pointsInput">Total points</label>
+    <div class="summary-card">
+      <div class="summary-number" id="highestScore">0</div>
+      <div class="summary-label">DEEPEST DIVE</div>
+    </div>
 
-    <input
-      id="pointsInput"
-      type="number"
-      min="0"
-      max="700"
-      value="100"
-    >
-
-    <label for="questionInput">Question</label>
-
-    <select id="questionInput">
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
-      <option value="4">4</option>
-      <option value="5">5</option>
-      <option value="6">6</option>
-      <option value="7">7</option>
-    </select>
-
-    <label for="statusSelect">Status</label>
-
-    <select id="statusSelect">
-      <option value="Thinking">Thinking</option>
-      <option value="Submitted">Submitted</option>
-      <option value="Finished">Finished</option>
-      <option value="Waiting">Waiting</option>
-    </select>
-
-    <button id="updateButton">Update Team</button>
+    <div class="summary-card">
+      <div class="summary-number" id="averageScore">0</div>
+      <div class="summary-label">AVERAGE SCORE</div>
+    </div>
 
   </div>
 
-  <div class="control-row">
+  <div class="table-scroll">
 
-    <button id="roundButton">
-      Simulate One Round
+    <table>
+
+      <thead>
+        <tr>
+          <th>TEAM</th>
+          <th>NAME</th>
+          <th>QUESTION</th>
+          <th>SCORE</th>
+          <th>STATUS</th>
+          <th>LIVE STATUS</th>
+          <th>ACTION</th>
+        </tr>
+      </thead>
+
+      <tbody id="adminTable"></tbody>
+
+    </table>
+
+  </div>
+
+  <div class="admin-actions">
+
+    <button class="success" id="saveAllButton">
+      SAVE ALL SEVEN TEAMS
+    </button>
+
+    <button id="simulateButton">
+      SIMULATE ONE ROUND
     </button>
 
     <button class="secondary" id="randomButton">
-      Randomize All Teams
+      RANDOMIZE ALL
     </button>
 
     <button class="danger" id="resetButton">
-      Reset Tracker
-    </button>
-
-    <button class="secondary" id="hideButton">
-      Hide Test Controls
+      RESET ALL TEAMS
     </button>
 
   </div>
 
-  <p id="controlMessage" aria-live="polite"></p>
+  <div class="message" id="message" aria-live="polite"></div>
 
 </section>
 
 <script type="module">
 
 /*
-  COLLEGE DIVE LIVE TRACKER
+  COLLEGE DIVE
+  LIVE TRACKER + ADMIN CONTROL ROOM
 
   DEMO MODE:
-  Works immediately without Firebase.
+  Works immediately.
 
   LIVE MODE:
-  Add your Firebase configuration below.
+  Add Firebase configuration.
 
-  IMPORTANT:
-  Use the same configuration in your game.
+  ROOM:
+  college-dive-test
+
+  Existing player connection code should use
+  the same Firebase project and room name.
 */
 
 const firebaseConfig = {
@@ -392,15 +534,49 @@ const firebaseConfig = {
 };
 
 const GAME_ROOM = "college-dive-test";
-
 const MAX_SCORE = 700;
+const TEAM_COUNT = 7;
+
+const STORAGE_KEY = "college-dive-tracker-demo-v2";
+
+const STATUSES = [
+  "Waiting",
+  "Thinking",
+  "Submitted",
+  "Finished"
+];
+
+const firebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.databaseURL &&
+  firebaseConfig.projectId
+);
+
+let database = null;
+let databaseRef = null;
+let databaseUpdate = null;
+let liveConnected = false;
+
+let audienceMode =
+  new URLSearchParams(window.location.search)
+    .get("view") === "audience";
 
 const teams = {};
 
-for (let i = 1; i <= 7; i++) {
+function clamp(value, min, max) {
 
-  teams[i] = {
-    name: "Team " + i,
+  const n = Number(value);
+
+  if (!Number.isFinite(n)) return min;
+
+  return Math.min(max, Math.max(min, n));
+
+}
+
+function defaultTeam(id) {
+
+  return {
+    name: "Team " + id,
     score: 0,
     question: 1,
     status: "Waiting"
@@ -408,57 +584,145 @@ for (let i = 1; i <= 7; i++) {
 
 }
 
-let liveDatabase = null;
-let liveRef = null;
-let firebaseUpdate = null;
-
-const ocean = document.getElementById("ocean");
-
-function clamp(value, min, max) {
-
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) return min;
-
-  return Math.min(max, Math.max(min, number));
-
-}
-
 function normalizeTeam(data, id) {
 
+  const status = String(data?.status || "Waiting");
+
   return {
-    name: String(data?.name || "Team " + id).slice(0, 24),
-    score: clamp(data?.score, 0, MAX_SCORE),
-    question: clamp(data?.question, 1, 7),
-    status: String(data?.status || "Waiting").slice(0, 35)
+    name: String(data?.name || "Team " + id)
+      .trim()
+      .slice(0, 24) || "Team " + id,
+
+    score: Math.round(
+      clamp(data?.score, 0, MAX_SCORE)
+    ),
+
+    question: Math.round(
+      clamp(data?.question, 1, 7)
+    ),
+
+    status: STATUSES.includes(status)
+      ? status
+      : "Waiting"
   };
 
 }
 
-function createLanes() {
+for (let i = 1; i <= TEAM_COUNT; i++) {
+  teams[i] = defaultTeam(i);
+}
+
+/*
+  DEMO STORAGE
+
+  Saves demonstration scores on this browser.
+
+  Other tabs on the same browser can receive
+  changes through the storage event.
+
+  Other devices require Firebase.
+*/
+
+function loadDemo() {
+
+  if (firebaseConfigured) return;
+
+  try {
+
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "{}"
+    );
+
+    for (let i = 1; i <= TEAM_COUNT; i++) {
+
+      if (saved[i]) {
+        teams[i] = normalizeTeam(saved[i], i);
+      }
+
+    }
+
+  } catch (error) {
+    console.warn("Demo storage unavailable", error);
+  }
+
+}
+
+function saveDemo() {
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(teams)
+    );
+
+  } catch (error) {
+    console.warn("Could not save demo state", error);
+  }
+
+}
+
+window.addEventListener("storage", event => {
+
+  if (firebaseConfigured) return;
+
+  if (event.key !== STORAGE_KEY) return;
+
+  try {
+
+    const saved = JSON.parse(event.newValue || "{}");
+
+    for (let i = 1; i <= TEAM_COUNT; i++) {
+
+      teams[i] = saved[i]
+        ? normalizeTeam(saved[i], i)
+        : defaultTeam(i);
+
+    }
+
+    renderAll();
+
+  } catch (error) {
+    console.warn(error);
+  }
+
+});
+
+/*
+  CREATE SEVEN SHRIMP LANES
+*/
+
+function createOcean() {
+
+  const ocean = document.getElementById("ocean");
 
   ocean.replaceChildren();
 
-  for (let i = 1; i <= 7; i++) {
+  for (let i = 1; i <= TEAM_COUNT; i++) {
 
     const lane = document.createElement("div");
+
     lane.className = "lane";
     lane.id = "lane-" + i;
 
     lane.innerHTML = `
       <div class="team-label">
+
         <div class="team-name"></div>
+
         <div class="score"></div>
+
         <div class="question"></div>
+
       </div>
 
       <div class="depth-marker marker-one">175</div>
       <div class="depth-marker marker-two">350</div>
       <div class="depth-marker marker-three">525</div>
 
-      <div class="bubbles">○<br>○<br>○</div>
-
-      <div class="shrimp">🦐</div>
+      <div class="shrimp" aria-label="Team shrimp">
+        🦐
+      </div>
 
       <div class="team-status"></div>
 
@@ -471,19 +735,113 @@ function createLanes() {
 
 }
 
-function render() {
+/*
+  CREATE SEVEN ADMIN ROWS
+*/
 
-  for (let i = 1; i <= 7; i++) {
+function createAdminTable() {
+
+  const tbody = document.getElementById("adminTable");
+
+  tbody.replaceChildren();
+
+  for (let i = 1; i <= TEAM_COUNT; i++) {
+
+    const row = document.createElement("tr");
+
+    row.id = "admin-row-" + i;
+
+    row.innerHTML = `
+      <td class="team-number">TEAM ${i}</td>
+
+      <td>
+        <input
+          type="text"
+          data-field="name"
+          maxlength="24"
+          aria-label="Team ${i} name"
+        >
+      </td>
+
+      <td>
+        <select
+          data-field="question"
+          aria-label="Team ${i} question"
+        >
+          <option value="1">1 / 7</option>
+          <option value="2">2 / 7</option>
+          <option value="3">3 / 7</option>
+          <option value="4">4 / 7</option>
+          <option value="5">5 / 7</option>
+          <option value="6">6 / 7</option>
+          <option value="7">7 / 7</option>
+        </select>
+      </td>
+
+      <td>
+        <input
+          type="number"
+          data-field="score"
+          min="0"
+          max="700"
+          step="1"
+          aria-label="Team ${i} total score"
+        >
+      </td>
+
+      <td>
+        <select
+          data-field="status"
+          aria-label="Team ${i} status"
+        >
+          <option value="Waiting">Waiting</option>
+          <option value="Thinking">Thinking</option>
+          <option value="Submitted">Submitted</option>
+          <option value="Finished">Finished</option>
+        </select>
+      </td>
+
+      <td>
+        <span class="status-pill" data-live-status>
+          Waiting
+        </span>
+      </td>
+
+      <td>
+        <button
+          type="button"
+          data-save-team="${i}"
+        >
+          SAVE
+        </button>
+      </td>
+    `;
+
+    tbody.appendChild(row);
+
+  }
+
+}
+
+/*
+  RENDER OCEAN
+*/
+
+function renderOcean() {
+
+  for (let i = 1; i <= TEAM_COUNT; i++) {
 
     const team = teams[i];
+
     const lane = document.getElementById("lane-" + i);
 
     if (!lane) continue;
 
-    lane.querySelector(".team-name").textContent = team.name;
+    lane.querySelector(".team-name").textContent =
+      team.name;
 
     lane.querySelector(".score").textContent =
-      Math.round(team.score) + " pts";
+      team.score + " pts";
 
     lane.querySelector(".question").textContent =
       "QUESTION " + team.question + " / 7";
@@ -493,127 +851,433 @@ function render() {
 
     const shrimp = lane.querySelector(".shrimp");
 
-    const topStart = 105;
-    const bottomPadding = 86;
+    const start = 110;
+    const bottomPadding = 85;
 
-    const availableDepth =
-      Math.max(0, lane.clientHeight - topStart - bottomPadding);
+    const availableDepth = Math.max(
+      0,
+      lane.clientHeight - start - bottomPadding
+    );
 
-    const progress = clamp(team.score, 0, MAX_SCORE) / MAX_SCORE;
+    const progress = team.score / MAX_SCORE;
 
     shrimp.style.top =
-      (topStart + progress * availableDepth) + "px";
+      (start + progress * availableDepth) + "px";
 
   }
 
   const scores = Object.values(teams).map(t => t.score);
+
   const leader = Math.max(...scores);
 
   document.getElementById("gameStatus").textContent =
-    "DEEPEST DIVE: " + Math.round(leader) +
-    " / 700 POINTS";
+    "DEEPEST DIVE: " + leader + " / 700 POINTS";
 
 }
 
-function receiveUpdate(id, data) {
+/*
+  RENDER ADMIN TABLE
 
-  id = Number(id);
+  Do not overwrite an input while
+  the host is actively editing it.
+*/
 
-  if (!Number.isInteger(id) || id < 1 || id > 7) return;
+function renderAdminTable() {
 
-  teams[id] = normalizeTeam(data, id);
+  for (let i = 1; i <= TEAM_COUNT; i++) {
 
-  render();
+    const team = teams[i];
 
-}
+    const row = document.getElementById(
+      "admin-row-" + i
+    );
 
-async function sendUpdate(id, data) {
+    if (!row) continue;
 
-  id = Number(id);
+    for (const field of [
+      "name",
+      "score",
+      "question",
+      "status"
+    ]) {
 
-  if (!Number.isInteger(id) || id < 1 || id > 7) {
-    throw new Error("Invalid team");
+      const input = row.querySelector(
+        `[data-field="${field}"]`
+      );
+
+      if (document.activeElement !== input) {
+        input.value = team[field];
+      }
+
+    }
+
+    const pill = row.querySelector("[data-live-status]");
+
+    pill.textContent = team.status;
+
+    pill.className = "status-pill";
+
+    if (team.status === "Submitted") {
+      pill.classList.add("submitted");
+    }
+
+    if (team.status === "Finished") {
+      pill.classList.add("finished");
+    }
+
   }
 
-  const clean = normalizeTeam(data, id);
+}
 
-  if (liveDatabase && liveRef && firebaseUpdate) {
+/*
+  SUMMARY STATISTICS
+*/
 
-    await firebaseUpdate(
-      liveRef(liveDatabase, GAME_ROOM + "/teams/" + id),
-      clean
+function renderSummary() {
+
+  const values = Object.values(teams);
+
+  const scores = values.map(t => t.score);
+
+  const finished = values.filter(
+    t => t.status === "Finished"
+  ).length;
+
+  const highest = Math.max(...scores);
+
+  const average = Math.round(
+    scores.reduce((a, b) => a + b, 0) / TEAM_COUNT
+  );
+
+  document.getElementById("completedTeams")
+    .textContent = finished;
+
+  document.getElementById("highestScore")
+    .textContent = highest;
+
+  document.getElementById("averageScore")
+    .textContent = average;
+
+}
+
+function renderAll() {
+
+  renderOcean();
+  renderAdminTable();
+  renderSummary();
+
+}
+
+/*
+  READ A TEAM'S EDITED VALUES
+*/
+
+function getRowData(id) {
+
+  const row = document.getElementById(
+    "admin-row-" + id
+  );
+
+  const field = name => row.querySelector(
+    `[data-field="${name}"]`
+  ).value;
+
+  const rawScore = field("score");
+
+  if (
+    rawScore.trim() === "" ||
+    !Number.isFinite(Number(rawScore)) ||
+    Number(rawScore) < 0 ||
+    Number(rawScore) > MAX_SCORE
+  ) {
+
+    throw new Error(
+      "Team " + id + ": score must be between 0 and 700."
+    );
+
+  }
+
+  return normalizeTeam({
+    name: field("name"),
+    score: rawScore,
+    question: field("question"),
+    status: field("status")
+  }, id);
+
+}
+
+/*
+  SAVE DATA
+
+  Firebase mode sends data to the database.
+
+  Demo mode updates this browser's
+  locally saved demonstration.
+*/
+
+async function saveUpdates(updates) {
+
+  const clean = {};
+
+  for (const [id, data] of Object.entries(updates)) {
+
+    const number = Number(id);
+
+    if (!Number.isInteger(number) ||
+        number < 1 ||
+        number > TEAM_COUNT) {
+      throw new Error("Invalid team ID");
+    }
+
+    clean[number] = normalizeTeam(data, number);
+
+  }
+
+  if (firebaseConfigured) {
+
+    if (!liveConnected) {
+
+      throw new Error(
+        "Firebase is not connected. No changes were saved."
+      );
+
+    }
+
+    const changes = {};
+
+    for (const [id, data] of Object.entries(clean)) {
+
+      changes[GAME_ROOM + "/teams/" + id] = data;
+
+    }
+
+    await databaseUpdate(
+      databaseRef(database),
+      changes
     );
 
   } else {
 
-    receiveUpdate(id, clean);
+    Object.assign(teams, clean);
+
+    saveDemo();
+
+    renderAll();
 
   }
 
 }
 
-function setMessage(message) {
+function message(text) {
 
-  document.getElementById("controlMessage").textContent =
-    message;
+  document.getElementById("message").textContent = text;
 
 }
 
-document.getElementById("updateButton")
-  .addEventListener("click", async () => {
+/*
+  SAVE ONE TEAM
+*/
 
-    const id = Number(document.getElementById("teamSelect").value);
+async function saveTeam(id) {
 
-    const data = {
-      name: teams[id].name,
-      score: document.getElementById("pointsInput").value,
-      question: document.getElementById("questionInput").value,
-      status: document.getElementById("statusSelect").value
-    };
+  try {
 
-    try {
+    const data = getRowData(id);
 
-      await sendUpdate(id, data);
-      setMessage("Team " + id + " updated.");
+    await saveUpdates({[id]: data});
 
-    } catch (error) {
+    message("Team " + id + " saved successfully.");
 
-      setMessage("Update failed: " + error.message);
+  } catch (error) {
+
+    message(error.message);
+
+  }
+
+}
+
+/*
+  SAVE ALL TEAMS
+*/
+
+async function saveAll() {
+
+  try {
+
+    const updates = {};
+
+    for (let i = 1; i <= TEAM_COUNT; i++) {
+
+      updates[i] = getRowData(i);
 
     }
+
+    await saveUpdates(updates);
+
+    message("All seven teams saved successfully.");
+
+  } catch (error) {
+
+    message(error.message);
+
+  }
+
+}
+
+/*
+  TEST: SIMULATE ONE ROUND
+*/
+
+async function simulateRound() {
+
+  const updates = {};
+
+  const possiblePoints = [
+    10, 15, 30, 60, 85, 100
+  ];
+
+  for (let i = 1; i <= TEAM_COUNT; i++) {
+
+    const current = teams[i];
+
+    if (current.status === "Finished") continue;
+
+    const earned = possiblePoints[
+      Math.floor(Math.random() * possiblePoints.length)
+    ];
+
+    const nextQuestion = Math.min(
+      7,
+      current.question + 1
+    );
+
+    updates[i] = {
+      name: current.name,
+      score: Math.min(MAX_SCORE, current.score + earned),
+      question: nextQuestion,
+      status: "Submitted"
+    };
+
+  }
+
+  await saveUpdates(updates);
+
+  message("Simulation complete. Watch the shrimp dive!");
+
+}
+
+/*
+  TEST: RANDOMIZE ALL
+*/
+
+async function randomizeAll() {
+
+  const updates = {};
+
+  for (let i = 1; i <= TEAM_COUNT; i++) {
+
+    updates[i] = {
+      name: teams[i].name,
+      score: Math.floor(Math.random() * 701),
+      question: Math.ceil(Math.random() * 7),
+      status: "Thinking"
+    };
+
+  }
+
+  await saveUpdates(updates);
+
+  message("All seven teams randomized.");
+
+}
+
+/*
+  RESET ALL
+*/
+
+async function resetAll() {
+
+  if (!confirm("Reset all seven teams to zero?")) {
+    return;
+  }
+
+  const updates = {};
+
+  for (let i = 1; i <= TEAM_COUNT; i++) {
+
+    updates[i] = {
+      name: teams[i].name,
+      score: 0,
+      question: 1,
+      status: "Waiting"
+    };
+
+  }
+
+  await saveUpdates(updates);
+
+  message("All teams reset to the surface.");
+
+}
+
+/*
+  VIEW SWITCHING
+*/
+
+function setAudienceMode(enabled) {
+
+  audienceMode = enabled;
+
+  document.getElementById("adminPanel").hidden =
+    audienceMode;
+
+  document.getElementById("audienceButton").hidden =
+    audienceMode;
+
+  document.getElementById("adminButton").hidden =
+    !audienceMode;
+
+  const url = new URL(window.location.href);
+
+  if (audienceMode) {
+    url.searchParams.set("view", "audience");
+  } else {
+    url.searchParams.delete("view");
+  }
+
+  history.replaceState({}, "", url);
+
+  renderOcean();
+
+}
+
+/*
+  EVENT LISTENERS
+*/
+
+document.getElementById("adminTable")
+  .addEventListener("click", event => {
+
+    const button = event.target.closest(
+      "[data-save-team]"
+    );
+
+    if (!button) return;
+
+    saveTeam(Number(button.dataset.saveTeam));
 
   });
 
-document.getElementById("roundButton")
+document.getElementById("saveAllButton")
+  .addEventListener("click", saveAll);
+
+document.getElementById("simulateButton")
   .addEventListener("click", async () => {
 
-    const updates = [];
-
-    for (let i = 1; i <= 7; i++) {
-
-      const current = teams[i];
-
-      const newScore = Math.min(
-        MAX_SCORE,
-        current.score + [10, 15, 30, 60, 85, 100][
-          Math.floor(Math.random() * 6)
-        ]
-      );
-
-      updates.push(sendUpdate(i, {
-        ...current,
-        score: newScore,
-        question: Math.min(7, current.question + 1),
-        status: "Submitted"
-      }));
-
-    }
-
     try {
-      await Promise.all(updates);
-      setMessage("Round simulated.");
+      await simulateRound();
     } catch (error) {
-      setMessage(error.message);
+      message(error.message);
     }
 
   });
@@ -622,26 +1286,9 @@ document.getElementById("randomButton")
   .addEventListener("click", async () => {
 
     try {
-
-      await Promise.all(
-        Array.from({length: 7}, (_, index) => {
-
-          const id = index + 1;
-
-          return sendUpdate(id, {
-            name: teams[id].name,
-            score: Math.floor(Math.random() * 701),
-            question: Math.ceil(Math.random() * 7),
-            status: "Thinking"
-          });
-
-        })
-      );
-
-      setMessage("Scores randomized.");
-
+      await randomizeAll();
     } catch (error) {
-      setMessage(error.message);
+      message(error.message);
     }
 
   });
@@ -649,60 +1296,45 @@ document.getElementById("randomButton")
 document.getElementById("resetButton")
   .addEventListener("click", async () => {
 
-    if (!confirm("Reset all seven teams to zero?")) return;
-
     try {
-
-      await Promise.all(
-        Array.from({length: 7}, (_, index) => {
-
-          const id = index + 1;
-
-          return sendUpdate(id, {
-            name: teams[id].name,
-            score: 0,
-            question: 1,
-            status: "Waiting"
-          });
-
-        })
-      );
-
-      setMessage("Tracker reset.");
-
+      await resetAll();
     } catch (error) {
-      setMessage(error.message);
+      message(error.message);
     }
 
   });
 
-document.getElementById("hideButton")
+document.getElementById("audienceButton")
   .addEventListener("click", () => {
 
-    document.getElementById("testControls").hidden = true;
+    setAudienceMode(true);
 
   });
 
-window.addEventListener("resize", render);
+document.getElementById("adminButton")
+  .addEventListener("click", () => {
 
-createLanes();
-render();
+    setAudienceMode(false);
+
+  });
+
+window.addEventListener("resize", renderOcean);
 
 /*
-  FIREBASE CONNECTION
-
-  This activates only when Firebase is configured.
+  FIREBASE REALTIME CONNECTION
 */
 
 async function connectFirebase() {
 
-  if (!firebaseConfig.apiKey ||
-      !firebaseConfig.databaseURL ||
-      !firebaseConfig.projectId) {
-
+  if (!firebaseConfigured) {
     return;
-
   }
+
+  const badge = document.getElementById(
+    "connectionBadge"
+  );
+
+  badge.textContent = "CONNECTING...";
 
   const version = "11.10.0";
 
@@ -726,60 +1358,73 @@ async function connectFirebase() {
 
     await authModule.signInAnonymously(auth);
 
-    liveDatabase = dbModule.getDatabase(app);
+    database = dbModule.getDatabase(app);
 
-    liveRef = dbModule.ref;
-    firebaseUpdate = dbModule.update;
+    databaseRef = dbModule.ref;
+
+    databaseUpdate = dbModule.update;
 
     dbModule.onValue(
-      liveRef(liveDatabase, GAME_ROOM + "/teams"),
+      databaseRef(database, GAME_ROOM + "/teams"),
 
       snapshot => {
 
         const incoming = snapshot.val() || {};
 
-        for (let i = 1; i <= 7; i++) {
+        for (let i = 1; i <= TEAM_COUNT; i++) {
 
-          if (incoming[i]) {
-            receiveUpdate(i, incoming[i]);
-          } else {
-            receiveUpdate(i, {
-              name: "Team " + i,
-              score: 0,
-              question: 1,
-              status: "Waiting"
-            });
-          }
+          teams[i] = incoming[i]
+            ? normalizeTeam(incoming[i], i)
+            : defaultTeam(i);
 
         }
 
-        document.getElementById("connectionBadge")
-          .textContent = "LIVE CONNECTED";
+        liveConnected = true;
+
+        badge.textContent = "LIVE CONNECTED";
+
+        renderAll();
 
       },
 
       error => {
 
-        document.getElementById("connectionBadge")
-          .textContent = "CONNECTION ERROR";
+        liveConnected = false;
 
-        setMessage(error.message);
+        badge.textContent = "CONNECTION ERROR";
+
+        message(error.message);
 
       }
     );
 
   } catch (error) {
 
-    document.getElementById("connectionBadge")
-      .textContent = "CONNECTION ERROR";
+    liveConnected = false;
 
-    setMessage(error.message);
+    badge.textContent = "CONNECTION ERROR";
+
+    message(error.message);
 
     console.error(error);
 
   }
 
 }
+
+/*
+  START
+*/
+
+loadDemo();
+
+createOcean();
+
+createAdminTable();
+
+renderAll();
+
+setAudienceMode(audienceMode);
 
 connectFirebase();
 
