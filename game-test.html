@@ -1,0 +1,467 @@
+<!-- COLLEGE DIVE LIVE TEAM CONNECTION -->
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import { getAuth, signInAnonymously } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  update,
+  runTransaction
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+
+/* ==========================================
+   FIREBASE CONFIGURATION
+   Use the SAME values as live-view-test.html
+========================================== */
+
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  appId: ""
+};
+
+
+/* ==========================================
+   GAME SETTINGS
+========================================== */
+
+const ROOM = "college-dive-test";
+const MAX_SCORE = 800;
+const TOTAL_QUESTIONS = 8;
+
+const GRADES = {
+  1: "6th Grade",
+  2: "7th Grade",
+  3: "8th Grade",
+  4: "9th Grade",
+  5: "10th Grade",
+  6: "11th Grade",
+  7: "12th Grade"
+};
+
+let selectedTeam = Number(
+  sessionStorage.getItem("collegeDiveTeam") || 0
+);
+
+if (!GRADES[selectedTeam]) {
+  selectedTeam = 0;
+}
+
+let database = null;
+let auth = null;
+let writing = Promise.resolve();
+
+
+/* ==========================================
+   CONNECTION SETUP
+========================================== */
+
+const firebaseReady = (async () => {
+
+  if (
+    !firebaseConfig.apiKey ||
+    !firebaseConfig.projectId ||
+    !firebaseConfig.databaseURL
+  ) {
+    throw new Error(
+      "Add your Firebase configuration before playing."
+    );
+  }
+
+  const app = initializeApp(
+    firebaseConfig,
+    "college-dive-live-game"
+  );
+
+  auth = getAuth(app);
+
+  await signInAnonymously(auth);
+
+  database = getDatabase(app);
+
+  console.log("College Dive connected to Firebase.");
+
+  return database;
+
+})();
+
+firebaseReady.catch(error => {
+  console.error("Firebase connection:", error);
+});
+
+
+/* ==========================================
+   SEND TEAM PROGRESS
+
+   Updates are queued so results arrive
+   in the correct order.
+========================================== */
+
+function sendProgress(status) {
+
+  if (!selectedTeam || !GRADES[selectedTeam]) {
+    return Promise.resolve();
+  }
+
+  const team = selectedTeam;
+
+  const score = Math.min(
+    MAX_SCORE,
+    Math.max(0, Number(run?.total || 0))
+  );
+
+  const question = Math.min(
+    TOTAL_QUESTIONS,
+    Math.max(1, Number(run?.index || 0) + 1)
+  );
+
+  const data = {
+    name: GRADES[team],
+    score: score,
+    question: question,
+    status: status
+  };
+
+  writing = writing
+    .catch(error => {
+      console.error("Previous live update failed:", error);
+    })
+    .then(async () => {
+
+      await firebaseReady;
+
+      await update(
+        ref(database, ROOM + "/teams/" + team),
+        data
+      );
+
+      console.log(
+        "Live tracker:",
+        data.name,
+        data.score,
+        data.question,
+        data.status
+      );
+
+    });
+
+  writing.catch(error => {
+    console.error("Live tracker update failed:", error);
+  });
+
+  return writing;
+}
+
+
+/* ==========================================
+   REGISTRATION WINDOW
+========================================== */
+
+const registration = document.createElement("div");
+
+registration.id = "collegeDiveRegistration";
+
+registration.style.cssText = `
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:rgba(2,12,28,.97);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  overflow-y:auto;
+`;
+
+registration.innerHTML = `
+
+  <div style="
+    background:#0d223b;
+    border:2px solid #5de3f9;
+    padding:30px;
+    width:100%;
+    max-width:530px;
+    text-align:center;
+    color:white;
+    font-family:Arial,sans-serif;
+  ">
+
+    <h1 style="
+      color:#5de3f9;
+      font-size:34px;
+      margin-bottom:10px;
+    ">
+      COLLEGE DIVE
+    </h1>
+
+    <h2 style="
+      color:#ff528d;
+      font-size:21px;
+      margin-bottom:15px;
+    ">
+      CHOOSE YOUR TEAM
+    </h2>
+
+    <p style="
+      color:#c4d9ec;
+      font-size:16px;
+      line-height:1.5;
+    ">
+      Welcome to the College Dive Challenge!
+      Select the grade you're representing.
+      Each grade can have one active player.
+    </p>
+
+    <div id="gradeButtons" style="
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin-top:25px;
+    "></div>
+
+    <p id="registrationMessage" style="
+      color:#ffd76a;
+      font-size:15px;
+      min-height:24px;
+      margin-top:18px;
+    "></p>
+
+  </div>
+`;
+
+document.body.appendChild(registration);
+
+const gradeButtons =
+  document.getElementById("gradeButtons");
+
+const registrationMessage =
+  document.getElementById("registrationMessage");
+
+function showRegistration() {
+
+  registration.style.display = "flex";
+
+  registrationMessage.textContent =
+    "Select your grade to begin.";
+
+}
+
+function hideRegistration() {
+  registration.style.display = "none";
+}
+
+
+/* ==========================================
+   RESERVE A GRADE
+
+   Firebase transactions help prevent
+   two participants from claiming
+   the same grade simultaneously.
+========================================== */
+
+async function chooseGrade(teamNumber) {
+
+  registrationMessage.textContent =
+    "Connecting your team...";
+
+  const buttons = gradeButtons.querySelectorAll("button");
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  try {
+
+    await firebaseReady;
+
+    const claimRef = ref(
+      database,
+      ROOM + "/claims/" + teamNumber
+    );
+
+    const uid = auth.currentUser.uid;
+
+    const result = await runTransaction(
+      claimRef,
+      current => {
+
+        if (current === null || current === uid) {
+          return uid;
+        }
+
+        return;
+      },
+      { applyLocally: false }
+    );
+
+    if (!result.committed) {
+
+      registrationMessage.textContent =
+        GRADES[teamNumber] +
+        " has already been selected. Choose another grade.";
+
+      return;
+    }
+
+    selectedTeam = teamNumber;
+
+    sessionStorage.setItem(
+      "collegeDiveTeam",
+      String(teamNumber)
+    );
+
+    await update(
+      ref(database, ROOM + "/teams/" + teamNumber),
+      {
+        name: GRADES[teamNumber],
+        score: 0,
+        question: 1,
+        status: "Waiting"
+      }
+    );
+
+    hideRegistration();
+
+    originalStart();
+
+    sendProgress("Thinking");
+
+  } catch (error) {
+
+    console.error(error);
+
+    registrationMessage.textContent =
+      "Connection failed: " + error.message;
+
+  } finally {
+
+    buttons.forEach(button => {
+      button.disabled = false;
+    });
+
+  }
+
+}
+
+
+/* ==========================================
+   CREATE GRADE BUTTONS
+========================================== */
+
+Object.entries(GRADES).forEach(([number, name]) => {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.textContent = name;
+
+  button.style.cssText = `
+    background:#163d57;
+    border:2px solid #5de3f9;
+    color:white;
+    padding:17px 10px;
+    font-size:17px;
+    font-family:Arial,sans-serif;
+    cursor:pointer;
+    min-height:58px;
+  `;
+
+  button.addEventListener("click", () => {
+    chooseGrade(Number(number));
+  });
+
+  gradeButtons.appendChild(button);
+
+});
+
+
+/* ==========================================
+   CONNECT TO EXISTING GAME
+
+   The original game already has:
+   start(), question(), finish(), results()
+
+   We preserve those functions and add
+   automatic tracking around them.
+========================================== */
+
+const originalStart = window.start;
+const originalQuestion = window.question;
+const originalFinish = window.finish;
+const originalResults = window.results;
+
+
+/* Require registration before beginning */
+
+window.start = function() {
+
+  if (!selectedTeam) {
+    showRegistration();
+    return;
+  }
+
+  originalStart();
+
+  sendProgress("Thinking");
+
+};
+
+
+/* Update tracker when a question opens */
+
+window.question = function(...args) {
+
+  const result = originalQuestion(...args);
+
+  sendProgress("Thinking");
+
+  return result;
+
+};
+
+
+/* Update tracker after an answer is scored */
+
+window.finish = function(...args) {
+
+  const result = originalFinish(...args);
+
+  sendProgress("Submitted");
+
+  return result;
+
+};
+
+
+/* Mark the team finished after Question 8 */
+
+window.results = function(...args) {
+
+  const result = originalResults(...args);
+
+  sendProgress("Finished");
+
+  return result;
+
+};
+
+
+/* ==========================================
+   READY
+========================================== */
+
+console.log(
+  "College Dive team registration installed."
+);
+
+</script>
+<!-- END COLLEGE DIVE LIVE TEAM CONNECTION -->
