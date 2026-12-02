@@ -1,169 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>College Dive | Team Registration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Dive | Live Team Game</title>
 
 <style>
+* { box-sizing: border-box; }
 
-* {
-  box-sizing: border-box;
-}
-
-html, body {
+body {
   margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
   font-family: Arial, sans-serif;
   background: #061729;
   color: white;
 }
 
-#registrationScreen {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
+#registration {
+  min-height: 100vh;
+  background: linear-gradient(#12658a, #073452, #061729);
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   padding: 20px;
-  overflow-y: auto;
-  background:
-    linear-gradient(
-      to bottom,
-      #10567a,
-      #092e58,
-      #061729
-    );
 }
 
 .registration-box {
   width: 100%;
-  max-width: 540px;
-  padding: 30px;
+  max-width: 550px;
   background: #0d223b;
-  border: 2px solid #5de3f9;
+  border: 3px solid #5de3f9;
+  padding: 28px;
   text-align: center;
-  box-shadow: 0 15px 50px rgba(0,0,0,.4);
+  border-radius: 12px;
 }
 
-.registration-box h1 {
-  font-size: 42px;
+h1 {
   color: #5de3f9;
-  margin: 0 0 10px;
+  font-size: 40px;
   letter-spacing: 3px;
+  margin: 5px 0;
 }
 
-.registration-box h2 {
+h2 {
   color: #ff528d;
   font-size: 23px;
-  margin-bottom: 20px;
 }
 
-.registration-box p {
-  font-size: 16px;
+p {
   color: #c4d9ec;
   line-height: 1.5;
 }
 
-.grade-grid {
+.grades {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 25px;
+  gap: 10px;
+  margin: 24px 0;
 }
 
-.grade-button {
-  background: #163d57;
-  border: 2px solid #5de3f9;
-  color: white;
-  padding: 17px 8px;
+.grade {
+  padding: 16px 8px;
   font-size: 17px;
   font-weight: bold;
+  background: #163d57;
+  color: white;
+  border: 2px solid #5de3f9;
+  border-radius: 7px;
   cursor: pointer;
-  min-height: 58px;
 }
 
-.grade-button:hover {
-  background: #245f80;
-}
-
-.grade-button.selected {
+.grade.selected {
   background: #ff528d;
   color: #061729;
-  border-color: #ff99bb;
+  border-color: #ff528d;
 }
 
-#selectedMessage {
-  color: #ffd76a;
-  margin-top: 22px;
-  min-height: 25px;
-  font-size: 16px;
+.grade:disabled {
+  opacity: .4;
 }
 
-#startGameButton {
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#startButton {
   display: block;
   width: 100%;
+  padding: 18px;
+  margin-top: 15px;
   background: #5de3f9;
   color: #061729;
   border: none;
-  padding: 18px;
-  margin-top: 15px;
+  border-radius: 7px;
   font-size: 21px;
   font-weight: bold;
-  cursor: pointer;
 }
 
-#startGameButton:disabled {
+#startButton:disabled {
   opacity: .4;
   cursor: not-allowed;
 }
 
-#gameContainer {
+#message {
+  min-height: 45px;
+  color: #ffd76a;
+  font-size: 15px;
+}
+
+#gameArea {
   display: none;
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
 }
 
 #gameFrame {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   border: none;
-  background: #061729;
 }
 
-#teamBadge {
+#liveBar {
   position: fixed;
-  right: 15px;
-  bottom: 15px;
-  z-index: 500;
-  background: #ff528d;
-  color: #061729;
-  padding: 10px 15px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #071525;
+  border-top: 2px solid #5de3f9;
+  padding: 7px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+#teamName {
+  color: #ff9bbf;
   font-weight: bold;
-  font-size: 14px;
-  border-radius: 8px;
 }
 
-#changeTeamButton {
-  position: fixed;
-  left: 15px;
-  bottom: 15px;
-  z-index: 500;
-  background: #17384e;
-  border: 1px solid #5de3f9;
-  color: white;
-  padding: 10px 15px;
-  border-radius: 8px;
-  cursor: pointer;
+#connection {
+  color: #9fe6d4;
 }
 
 [hidden] {
@@ -171,286 +151,472 @@ html, body {
 }
 
 @media(max-width:480px) {
-
-  .registration-box {
-    padding: 20px;
-  }
-
-  .registration-box h1 {
-    font-size: 31px;
-  }
-
-  .grade-button {
-    font-size: 15px;
-  }
-
-  #teamBadge,
-  #changeTeamButton {
-    font-size: 11px;
-    padding: 8px;
-  }
-
+  h1 { font-size: 30px; }
+  .registration-box { padding: 20px; }
+  .grade { font-size: 15px; }
+  #liveBar { font-size: 11px; }
 }
-
 </style>
-
 </head>
 
 <body>
 
-<!-- REGISTRATION -->
-
-<div id="registrationScreen">
-
+<section id="registration">
   <div class="registration-box">
 
     <h1>COLLEGE DIVE</h1>
-
     <h2>CHOOSE YOUR TEAM</h2>
 
     <p>
-      Welcome to the College Dive Challenge!
+      Welcome to the College Dive Challenge!<br>
+      Select the grade you are representing.
       <br><br>
-      Select the grade you're representing.
-      <br>
-      Eight questions. One deep dive.
+      8 questions. 800 possible points.
     </p>
 
-    <div class="grade-grid" id="gradeGrid">
-
-      <button class="grade-button" data-grade="6th Grade">
-        6th Grade
-      </button>
-
-      <button class="grade-button" data-grade="7th Grade">
-        7th Grade
-      </button>
-
-      <button class="grade-button" data-grade="8th Grade">
-        8th Grade
-      </button>
-
-      <button class="grade-button" data-grade="9th Grade">
-        9th Grade
-      </button>
-
-      <button class="grade-button" data-grade="10th Grade">
-        10th Grade
-      </button>
-
-      <button class="grade-button" data-grade="11th Grade">
-        11th Grade
-      </button>
-
-      <button class="grade-button" data-grade="12th Grade">
-        12th Grade
-      </button>
-
+    <div class="grades" id="gradeButtons">
+      <button class="grade" data-id="1">6th Grade</button>
+      <button class="grade" data-id="2">7th Grade</button>
+      <button class="grade" data-id="3">8th Grade</button>
+      <button class="grade" data-id="4">9th Grade</button>
+      <button class="grade" data-id="5">10th Grade</button>
+      <button class="grade" data-id="6">11th Grade</button>
+      <button class="grade" data-id="7">12th Grade</button>
     </div>
 
-    <div id="selectedMessage">
-      Select your grade to continue.
-    </div>
+    <p id="message" role="status">
+      Connecting to the live competition...
+    </p>
 
-    <button id="startGameButton" disabled>
+    <button id="startButton" disabled>
       START DIVING
     </button>
 
   </div>
+</section>
 
-</div>
-
-<!-- EXISTING GAME -->
-
-<div id="gameContainer">
-
+<section id="gameArea">
   <iframe
     id="gameFrame"
     title="College Dive Game"
-    src="index.html">
+    data-game-src="index.html">
   </iframe>
 
-  <button id="changeTeamButton">
-    CHANGE TEAM
-  </button>
+  <div id="liveBar">
+    <span id="teamName">COLLEGE DIVE</span>
+    <span id="connection">Connecting...</span>
+  </div>
+</section>
 
-  <div id="teamBadge"></div>
+<script type="module">
 
-</div>
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-<script>
+import {
+  getAuth,
+  signInAnonymously,
+  onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-(function() {
+import {
+  getDatabase,
+  ref,
+  update,
+  runTransaction
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-  const registration =
-    document.getElementById("registrationScreen");
+/* YOUR FIREBASE PROJECT */
 
-  const gameContainer =
-    document.getElementById("gameContainer");
+const firebaseConfig = {
+  apiKey: "AIzaSyAWtuuSbd39ZggWYxr0bbPelMTv4p29b1U",
+  authDomain: "college-dive.firebaseapp.com",
+  databaseURL: "https://college-dive-default-rtdb.firebaseio.com",
+  projectId: "college-dive",
+  storageBucket: "college-dive.firebasestorage.app",
+  messagingSenderId: "329647974851",
+  appId: "1:329647974851:web:ad9c54aa506424ce923576"
+};
 
-  const gradeGrid =
-    document.getElementById("gradeGrid");
+const ROOM = "college-dive-test";
 
-  const startButton =
-    document.getElementById("startGameButton");
+const GRADES = {
+  1: "6th Grade",
+  2: "7th Grade",
+  3: "8th Grade",
+  4: "9th Grade",
+  5: "10th Grade",
+  6: "11th Grade",
+  7: "12th Grade"
+};
 
-  const selectedMessage =
-    document.getElementById("selectedMessage");
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
-  const teamBadge =
-    document.getElementById("teamBadge");
+const registration = document.getElementById("registration");
+const gameArea = document.getElementById("gameArea");
+const gameFrame = document.getElementById("gameFrame");
+const message = document.getElementById("message");
+const startButton = document.getElementById("startButton");
+const connection = document.getElementById("connection");
 
-  const gameFrame =
-    document.getElementById("gameFrame");
+let selectedId = 0;
+let activeId = 0;
+let ready = false;
+let lastProgress = "";
+let writeQueue = Promise.resolve();
+let observer = null;
 
-  const changeButton =
-    document.getElementById("changeTeamButton");
+function showMessage(text) {
+  message.textContent = text;
+}
 
-  const STORAGE_KEY =
-    "collegeDiveGradeTest";
+function setConnection(text) {
+  connection.textContent = text;
+}
 
-  const VALID_GRADES = [
-    "6th Grade",
-    "7th Grade",
-    "8th Grade",
-    "9th Grade",
-    "10th Grade",
-    "11th Grade",
-    "12th Grade"
-  ];
+function clamp(n, min, max) {
+  n = Number(n);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
 
-  let selectedGrade = null;
+/* SIGN IN WITHOUT A PASSWORD */
 
-  /*
-    GRADE SELECTION
-  */
+const authReady = new Promise((resolve, reject) => {
 
-  gradeGrid.addEventListener("click", function(event) {
+  const unsubscribe = onAuthStateChanged(
+    auth,
+    async user => {
+      if (user) {
+        unsubscribe();
+        ready = true;
+        showMessage("Connected! Select your grade.");
+        resolve(user);
+        return;
+      }
 
-    const button =
-      event.target.closest(".grade-button");
+      try {
+        await signInAnonymously(auth);
+      } catch (error) {
+        unsubscribe();
+        showMessage("Connection failed: " + error.message);
+        reject(error);
+      }
+    },
+    reject
+  );
+
+});
+
+authReady.catch(console.error);
+
+/* GRADE SELECTION */
+
+document.getElementById("gradeButtons")
+  .addEventListener("click", event => {
+
+    const button = event.target.closest("[data-id]");
 
     if (!button) return;
 
-    selectedGrade = button.dataset.grade;
+    selectedId = Number(button.dataset.id);
 
-    document.querySelectorAll(".grade-button")
-      .forEach(option => {
-
-        option.classList.toggle(
-          "selected",
-          option === button
-        );
-
+    document.querySelectorAll(".grade")
+      .forEach(b => {
+        b.classList.toggle("selected", b === button);
       });
 
-    selectedMessage.textContent =
-      "You're representing " + selectedGrade + "!";
+    showMessage("Selected: " + GRADES[selectedId]);
 
-    startButton.disabled = false;
+    startButton.disabled = !ready;
 
   });
 
-  /*
-    START GAME
-  */
+/* CLAIM ONE GRADE */
 
-  startButton.addEventListener("click", function() {
+async function claimGrade(id) {
 
-    if (!VALID_GRADES.includes(selectedGrade)) {
+  const user = await authReady;
+
+  const claimPath = ROOM + "/claims/" + id;
+
+  const result = await runTransaction(
+    ref(db, claimPath),
+    current => {
+
+      if (current === null || current === user.uid) {
+        return user.uid;
+      }
+
+      return;
+
+    },
+    { applyLocally: false }
+  );
+
+  return result.committed;
+}
+
+/* SEND THE CURRENT SCORE TO THE TRACKER */
+
+function sendProgress(score, question, status) {
+
+  if (!activeId) return;
+
+  const data = {
+    name: GRADES[activeId],
+    score: Math.round(clamp(score, 0, 800)),
+    question: Math.round(clamp(question, 1, 8)),
+    status: status
+  };
+
+  const signature = JSON.stringify(data);
+
+  if (signature === lastProgress) return;
+
+  lastProgress = signature;
+
+  writeQueue = writeQueue
+    .catch(() => {})
+    .then(async () => {
+
+      await update(
+        ref(db, ROOM + "/teams/" + activeId),
+        data
+      );
+
+      setConnection(
+        data.status + " | " + data.score + " pts"
+      );
+
+    })
+    .catch(error => {
+
+      lastProgress = "";
+
+      setConnection("SYNC ERROR");
+
+      console.error("Live score error:", error);
+
+    });
+
+}
+
+/* READ THE SCORE FROM THE EXISTING GAME */
+
+function readGameProgress() {
+
+  if (!activeId) return;
+
+  try {
+
+    const doc = gameFrame.contentDocument;
+
+    if (!doc) return;
+
+    const screen = doc.body?.dataset.screen || "";
+
+    if (screen !== "play" && screen !== "results") {
       return;
     }
 
-    try {
+    let score = 0;
+    let question = 1;
+    let status = "Thinking";
 
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        selectedGrade
+    const scoreElement = doc.querySelector(
+      "#app .score"
+    );
+
+    if (scoreElement) {
+      score = Number(
+        scoreElement.textContent.replace(/,/g, "").trim()
+      ) || 0;
+    }
+
+    const roundsElement = doc.querySelector(
+      "#app .rounds"
+    );
+
+    if (roundsElement) {
+
+      const match = roundsElement.textContent.match(
+        /PROMPT\s+(\d+)\s+OF\s+(\d+)/i
       );
 
-    } catch(error) {
-
-      console.warn("Storage unavailable", error);
+      if (match) {
+        question = Number(match[1]);
+      }
 
     }
 
-    teamBadge.textContent =
-      "TEAM: " + selectedGrade;
+    if (screen === "results") {
 
-    registration.style.display = "none";
+      status = "Finished";
+      question = 8;
 
-    gameContainer.style.display = "block";
+      const summary = doc.querySelector(
+        "#app .results-head p"
+      );
 
-    /*
-      Open the existing game.
+      const match = summary?.textContent.match(
+        /([\d,]+)\s*\/\s*([\d,]+)\s*points/i
+      );
 
-      The original scoring and questions
-      remain unchanged.
-    */
+      if (match) {
+        score = Number(match[1].replace(/,/g, ""));
+      }
 
-    try {
-      gameFrame.contentWindow.location.reload();
-    } catch(error) {
-      console.warn("Game reload unavailable", error);
+    } else if (doc.querySelector("#app .reward")) {
+
+      status = "Submitted";
+
+    } else {
+
+      status = "Thinking";
+
     }
 
-    console.log(
-      "College Dive registration successful:",
-      selectedGrade
+    sendProgress(score, question, status);
+
+  } catch (error) {
+
+    console.error("Cannot read game progress:", error);
+
+    setConnection("TRACKING ERROR");
+
+  }
+
+}
+
+/* WATCH FOR CHANGES IN THE GAME */
+
+function watchGame() {
+
+  if (observer) {
+    observer.disconnect();
+    observer = null;
+  }
+
+  try {
+
+    const doc = gameFrame.contentDocument;
+    const gameApp = doc?.getElementById("app");
+
+    if (!gameApp) {
+
+      setConnection("GAME NOT FOUND");
+
+      return;
+
+    }
+
+    observer = new MutationObserver(() => {
+
+      readGameProgress();
+
+    });
+
+    observer.observe(gameApp, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+
+    readGameProgress();
+
+    setConnection("CONNECTED | WAITING");
+
+  } catch (error) {
+
+    console.error(error);
+
+    setConnection("GAME CONNECTION ERROR");
+
+  }
+
+}
+
+gameFrame.addEventListener("load", watchGame);
+
+/* START THE GAME */
+
+startButton.addEventListener("click", async () => {
+
+  if (!selectedId || !ready) return;
+
+  const id = selectedId;
+
+  startButton.disabled = true;
+
+  document.querySelectorAll(".grade")
+    .forEach(button => button.disabled = true);
+
+  showMessage("Reserving your grade...");
+
+  try {
+
+    const claimed = await claimGrade(id);
+
+    if (!claimed) {
+
+      showMessage(
+        GRADES[id] +
+        " is already taken. Please select another grade."
+      );
+
+      return;
+
+    }
+
+    activeId = id;
+
+    await update(
+      ref(db, ROOM + "/teams/" + id),
+      {
+        name: GRADES[id],
+        score: 0,
+        question: 1,
+        status: "Waiting"
+      }
     );
 
-  });
+    lastProgress = "";
 
-  /*
-    CHANGE TEAM
+    document.getElementById("teamName").textContent =
+      "TEAM: " + GRADES[id];
 
-    Returns to registration.
+    registration.hidden = true;
 
-    Warning: changing teams restarts
-    the game in this test version.
-  */
+    gameArea.style.display = "block";
 
-  changeButton.addEventListener("click", function() {
+    gameFrame.src = gameFrame.dataset.gameSrc;
 
-    const confirmed = confirm(
-      "Change teams? Your current game will restart."
+    setConnection("CONNECTED | WAITING");
+
+  } catch (error) {
+
+    console.error(error);
+
+    showMessage(
+      "Could not join: " + error.message
     );
 
-    if (!confirmed) return;
+  } finally {
 
-    gameContainer.style.display = "none";
+    document.querySelectorAll(".grade")
+      .forEach(button => button.disabled = false);
 
-    registration.style.display = "flex";
+    startButton.disabled = !selectedId || !ready;
 
-    selectedGrade = null;
+  }
 
-    startButton.disabled = true;
-
-    selectedMessage.textContent =
-      "Select your grade to continue.";
-
-    document.querySelectorAll(".grade-button")
-      .forEach(button => {
-
-        button.classList.remove("selected");
-
-      });
-
-    try {
-
-      sessionStorage.removeItem(STORAGE_KEY);
-
-    } catch(error) {}
-
-  });
-
-  console.log(
-    "College Dive registration test is ready."
-  );
-
-})();
+});
 
 </script>
-
 </body>
 </html>
