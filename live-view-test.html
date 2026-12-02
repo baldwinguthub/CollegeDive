@@ -1,14 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>College Dive | Live Team Tracker</title>
+<title>College Dive | Live Tracker & Host Control</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -29,9 +26,9 @@ body {
 }
 
 header {
+  padding: 20px 30px;
   background: #071525;
   border-bottom: 2px solid #1c789d;
-  padding: 20px 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -53,10 +50,10 @@ h1 {
 
 .badge {
   background: #17384e;
-  color: #bdeaff;
   border: 1px solid #397897;
-  border-radius: 25px;
+  color: #bdeaff;
   padding: 10px 15px;
+  border-radius: 25px;
   font-size: 12px;
   font-weight: bold;
 }
@@ -70,6 +67,7 @@ button {
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
+  min-height: 42px;
 }
 
 button:hover {
@@ -81,7 +79,8 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button:focus-visible {
+button:focus-visible,
+input:focus-visible {
   outline: 3px solid #ffda75;
   outline-offset: 3px;
 }
@@ -90,18 +89,24 @@ button:focus-visible {
   background: #31566b;
 }
 
-.top-controls {
+.danger {
+  background: #bb3049;
+}
+
+.top-controls,
+.host-actions {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .status-line {
+  background: #102d42;
   padding: 14px;
   text-align: center;
-  background: #102d42;
-  font-weight: bold;
   font-size: 15px;
+  font-weight: bold;
 }
 
 /* OCEAN */
@@ -110,7 +115,6 @@ button:focus-visible {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   min-height: 600px;
-
   background: linear-gradient(
     to bottom,
     #1589b5 0%,
@@ -121,11 +125,11 @@ button:focus-visible {
 }
 
 .lane {
-  position: relative;
   height: 600px;
+  position: relative;
   min-width: 0;
-  border-right: 1px solid rgba(255,255,255,.22);
   overflow: hidden;
+  border-right: 1px solid rgba(255,255,255,.22);
 }
 
 .team-label {
@@ -160,8 +164,8 @@ button:focus-visible {
 
 .shrimp {
   position: absolute;
-  left: 50%;
   top: 115px;
+  left: 50%;
   transform: translateX(-50%);
   font-size: clamp(26px, 4vw, 52px);
   transition: top 1.5s ease-in-out;
@@ -176,17 +180,9 @@ button:focus-visible {
   color: rgba(255,255,255,.6);
 }
 
-.marker-one {
-  top: 25%;
-}
-
-.marker-two {
-  top: 50%;
-}
-
-.marker-three {
-  top: 75%;
-}
+.marker-one { top: 25%; }
+.marker-two { top: 50%; }
+.marker-three { top: 75%; }
 
 .seafloor {
   position: absolute;
@@ -204,15 +200,15 @@ button:focus-visible {
   right: 3px;
   padding: 7px 2px;
   border-radius: 8px;
+  text-align: center;
   background: rgba(0,0,0,.5);
   font-size: 11px;
-  text-align: center;
 }
 
 .legend {
   text-align: center;
-  color: #b4cbd6;
   padding: 16px;
+  color: #b4cbd6;
   font-size: 13px;
 }
 
@@ -229,8 +225,8 @@ button:focus-visible {
 
 .admin h2 {
   color: var(--cyan);
-  margin: 0 0 10px;
   font-size: 25px;
+  margin: 0 0 10px;
 }
 
 .admin-description {
@@ -303,8 +299,8 @@ tr:nth-child(even) {
 .status-pill {
   display: inline-block;
   padding: 8px 12px;
-  border-radius: 20px;
   background: #31566b;
+  border-radius: 20px;
   font-size: 12px;
 }
 
@@ -327,12 +323,82 @@ tr:nth-child(even) {
   line-height: 1.5;
 }
 
+/* HOST LOGIN AND RESET */
+
+.host-panel {
+  margin-top: 26px;
+  padding: 22px;
+  background: #081b2d;
+  border: 1px solid #31556d;
+  border-radius: 10px;
+}
+
+.host-panel h3 {
+  color: var(--gold);
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.host-panel p {
+  color: #b4cbd6;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.host-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  margin-top: 15px;
+  align-items: end;
+}
+
+.host-form label {
+  display: block;
+  font-size: 13px;
+  color: #a5c2d4;
+  margin-bottom: 6px;
+}
+
+.host-form input {
+  background: #061729;
+  color: white;
+  border: 1px solid #54788e;
+  border-radius: 5px;
+  padding: 11px;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.reset-area {
+  margin-top: 20px;
+  padding: 20px;
+  background: #321e2a;
+  border: 1px solid #a54d60;
+  border-radius: 8px;
+}
+
+.reset-area h3 {
+  color: #ff9bbf;
+}
+
+.reset-area p {
+  color: #e6becb;
+}
+
+#hostMessage {
+  min-height: 22px;
+  margin-top: 13px;
+  color: #ffd76a;
+  font-size: 14px;
+}
+
 [hidden] {
   display: none !important;
 }
 
 @media(max-width:700px) {
-
   header {
     padding: 16px;
   }
@@ -358,42 +424,38 @@ tr:nth-child(even) {
   }
 
   .summary {
-    grid-template-columns: repeat(2,1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .admin {
     padding: 15px;
     margin: 15px;
   }
+
+  .host-form {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media(prefers-reduced-motion: reduce) {
-
+@media(prefers-reduced-motion:reduce) {
   .shrimp {
     transition: none;
   }
-
 }
-
 </style>
 </head>
 
 <body>
 
 <header>
-
   <div>
-
     <h1>COLLEGE DIVE</h1>
-
     <div class="subtitle">
       LIVE OCEAN TRACKER | 7 GRADES | 8 QUESTIONS
     </div>
-
   </div>
 
   <div class="top-controls">
-
     <span class="badge" id="connectionBadge">
       CONNECTING...
     </span>
@@ -405,9 +467,7 @@ tr:nth-child(even) {
     <button id="adminButton" class="secondary" hidden>
       ADMIN CONTROL ROOM
     </button>
-
   </div>
-
 </header>
 
 <div class="status-line" id="gameStatus">
@@ -427,61 +487,35 @@ tr:nth-child(even) {
   <h2>LIVE ADMIN CONTROL ROOM</h2>
 
   <p class="admin-description">
-
     Monitor all seven grades simultaneously.
-
-    Scores, questions, and statuses will update
-    automatically as players participate.
-
-    This test control room is read-only while
-    connected to Firebase.
-
+    Scores, questions, and team statuses update
+    automatically as participants play.
   </p>
 
   <div class="summary">
-
     <div class="summary-card">
-      <div class="summary-number" id="totalTeams">
-        7
-      </div>
-      <div class="summary-label">
-        TEAMS
-      </div>
+      <div class="summary-number">7</div>
+      <div class="summary-label">TEAMS</div>
     </div>
 
     <div class="summary-card">
-      <div class="summary-number" id="completedTeams">
-        0
-      </div>
-      <div class="summary-label">
-        FINISHED
-      </div>
+      <div class="summary-number" id="completedTeams">0</div>
+      <div class="summary-label">FINISHED</div>
     </div>
 
     <div class="summary-card">
-      <div class="summary-number" id="highestScore">
-        0
-      </div>
-      <div class="summary-label">
-        DEEPEST DIVE
-      </div>
+      <div class="summary-number" id="highestScore">0</div>
+      <div class="summary-label">DEEPEST DIVE</div>
     </div>
 
     <div class="summary-card">
-      <div class="summary-number" id="averageScore">
-        0
-      </div>
-      <div class="summary-label">
-        AVERAGE SCORE
-      </div>
+      <div class="summary-number" id="averageScore">0</div>
+      <div class="summary-label">AVERAGE SCORE</div>
     </div>
-
   </div>
 
   <div class="table-scroll">
-
     <table>
-
       <thead>
         <tr>
           <th>TEAM</th>
@@ -491,18 +525,82 @@ tr:nth-child(even) {
           <th>STATUS</th>
         </tr>
       </thead>
-
       <tbody id="adminTable"></tbody>
-
     </table>
-
   </div>
 
   <div class="connection-message"
        id="connectionMessage"
        role="status">
-
     Connecting to Firebase...
+  </div>
+
+  <div class="host-panel">
+
+    <h3>HOST CONTROL</h3>
+
+    <p>
+      Sign in with your designated Firebase host account
+      to enable the game reset button.
+    </p>
+
+    <form class="host-form" id="hostLoginForm">
+
+      <div>
+        <label for="hostEmail">Host email</label>
+        <input
+          id="hostEmail"
+          type="email"
+          autocomplete="username"
+          required
+          placeholder="Your host email">
+      </div>
+
+      <div>
+        <label for="hostPassword">Password</label>
+        <input
+          id="hostPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Host password">
+      </div>
+
+      <button type="submit" id="loginButton">
+        HOST LOGIN
+      </button>
+
+    </form>
+
+    <div class="host-actions" id="hostSignedIn" hidden>
+      <span class="badge" id="hostIdentity">
+        Host signed in
+      </span>
+      <button class="secondary" id="hostLogout">
+        SIGN OUT
+      </button>
+    </div>
+
+    <div class="reset-area" id="resetArea" hidden>
+
+      <h3>RESET ENTIRE GAME</h3>
+
+      <p>
+        This clears all seven teams' scores and
+        releases their registrations.
+        All shrimp will return to the surface.
+        Only reset when no participants are playing.
+      </p>
+
+      <button class="danger" id="resetGameButton">
+        RESET ENTIRE GAME
+      </button>
+
+    </div>
+
+    <div id="hostMessage" role="status">
+      Host login required to reset the competition.
+    </div>
 
   </div>
 
@@ -511,70 +609,62 @@ tr:nth-child(even) {
 <script type="module">
 
 /*
-  COLLEGE DIVE LIVE TRACKER
+ COLLEGE DIVE
+ LIVE TRACKER + HOST RESET
 
-  7 TEAMS: GRADES 6 THROUGH 12
-  8 QUESTIONS
-  MAXIMUM SCORE: 800
+ 7 TEAMS: GRADES 6 THROUGH 12
+ 8 QUESTIONS
+ MAXIMUM SCORE: 800
 
-  FIREBASE CONNECTED VERSION
+ Uses Firebase Realtime Database.
 
-  Reads player scores in real time.
-  No manual score entry in this test version.
+ The reset operation removes:
+ college-dive-test/claims
+ college-dive-test/teams
+
+ Firebase Security Rules authorize the host.
 */
-
-/* FIREBASE IMPORTS */
 
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
   getAuth,
-  signInAnonymously
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signOut
 } from
 "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
   getDatabase,
   ref,
-  onValue
+  onValue,
+  update
 } from
 "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 /* FIREBASE CONFIGURATION */
 
 const firebaseConfig = {
-
   apiKey: "AIzaSyAWtuuSbd39ZggWYxr0bbPelMTv4p29b1U",
-
   authDomain: "college-dive.firebaseapp.com",
-
-  databaseURL:
-    "https://college-dive-default-rtdb.firebaseio.com",
-
+  databaseURL: "https://college-dive-default-rtdb.firebaseio.com",
   projectId: "college-dive",
-
-  storageBucket:
-    "college-dive.firebasestorage.app",
-
+  storageBucket: "college-dive.firebasestorage.app",
   messagingSenderId: "329647974851",
-
   appId: "1:329647974851:web:ad9c54aa506424ce923576"
-
 };
 
 /* GAME SETTINGS */
 
-const GAME_ROOM = "college-dive-test";
-
+const ROOM = "college-dive-test";
 const TEAM_COUNT = 7;
-
 const TOTAL_QUESTIONS = 8;
-
 const MAX_SCORE = 800;
 
 const GRADES = {
-
   1: "6th Grade",
   2: "7th Grade",
   3: "8th Grade",
@@ -582,7 +672,6 @@ const GRADES = {
   5: "10th Grade",
   6: "11th Grade",
   7: "12th Grade"
-
 };
 
 const STATUSES = [
@@ -592,180 +681,139 @@ const STATUSES = [
   "Finished"
 ];
 
-/* STATE */
+/* FIREBASE */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+let unsubscribeTeams = null;
+let connected = false;
+let busy = false;
+
+/* PAGE ELEMENTS */
+
+const badge = document.getElementById("connectionBadge");
+const connectionMessage = document.getElementById("connectionMessage");
+const hostMessage = document.getElementById("hostMessage");
+const loginForm = document.getElementById("hostLoginForm");
+const resetArea = document.getElementById("resetArea");
+const resetButton = document.getElementById("resetGameButton");
+const hostSignedIn = document.getElementById("hostSignedIn");
+
+/* TEAM DATA */
 
 const teams = {};
 
-for (let i = 1; i <= TEAM_COUNT; i++) {
-
-  teams[i] = {
-    name: GRADES[i],
+function defaultTeam(id) {
+  return {
+    name: GRADES[id],
     score: 0,
     question: 1,
     status: "Waiting"
   };
-
 }
 
-let audienceMode = new URLSearchParams(
-  window.location.search
-).get("view") === "audience";
+for (let i = 1; i <= TEAM_COUNT; i++) {
+  teams[i] = defaultTeam(i);
+}
 
 /* HELPERS */
 
 function clamp(value, min, max) {
-
   const number = Number(value);
-
-  if (!Number.isFinite(number)) {
-    return min;
-  }
-
-  return Math.min(
-    max,
-    Math.max(min, number)
-  );
-
+  if (!Number.isFinite(number)) return min;
+  return Math.min(max, Math.max(min, number));
 }
 
 function normalizeTeam(data, id) {
-
-  const status = String(
-    data?.status || "Waiting"
-  );
+  const status = String(data?.status || "Waiting");
 
   return {
-
     name: GRADES[id],
-
-    score: Math.round(
-      clamp(data?.score, 0, MAX_SCORE)
-    ),
-
-    question: Math.round(
-      clamp(data?.question, 1, TOTAL_QUESTIONS)
-    ),
-
-    status: STATUSES.includes(status)
-      ? status
-      : "Waiting"
-
+    score: Math.round(clamp(data?.score, 0, MAX_SCORE)),
+    question: Math.round(clamp(data?.question, 1, TOTAL_QUESTIONS)),
+    status: STATUSES.includes(status) ? status : "Waiting"
   };
-
 }
 
-/* CREATE THE SEVEN OCEAN LANES */
+function setHostMessage(text) {
+  hostMessage.textContent = text;
+}
+
+/* CREATE OCEAN */
 
 function createOcean() {
-
   const ocean = document.getElementById("ocean");
-
   ocean.replaceChildren();
 
   for (let i = 1; i <= TEAM_COUNT; i++) {
-
     const lane = document.createElement("div");
-
     lane.className = "lane";
     lane.id = "lane-" + i;
 
     lane.innerHTML = `
-
       <div class="team-label">
-
         <div class="team-name"></div>
-
         <div class="score"></div>
-
         <div class="question"></div>
-
       </div>
 
       <div class="depth-marker marker-one">200</div>
-
       <div class="depth-marker marker-two">400</div>
-
       <div class="depth-marker marker-three">600</div>
 
       <div class="shrimp">🦐</div>
-
       <div class="team-status"></div>
-
       <div class="seafloor"></div>
-
     `;
 
     ocean.appendChild(lane);
-
   }
-
 }
 
 /* CREATE ADMIN TABLE */
 
 function createAdminTable() {
-
-  const tbody =
-    document.getElementById("adminTable");
-
+  const tbody = document.getElementById("adminTable");
   tbody.replaceChildren();
 
   for (let i = 1; i <= TEAM_COUNT; i++) {
-
     const row = document.createElement("tr");
-
     row.id = "admin-row-" + i;
 
     row.innerHTML = `
-
-      <td class="team-number">
-        TEAM ${i}
-      </td>
-
+      <td class="team-number">TEAM ${i}</td>
       <td data-field="name"></td>
-
       <td data-field="question"></td>
-
       <td data-field="score"></td>
-
       <td>
-        <span class="status-pill"
-              data-field="status">
+        <span class="status-pill" data-field="status">
           Waiting
         </span>
       </td>
-
     `;
 
     tbody.appendChild(row);
-
   }
-
 }
 
 /* RENDER OCEAN */
 
 function renderOcean() {
-
   for (let i = 1; i <= TEAM_COUNT; i++) {
-
     const team = teams[i];
-
-    const lane = document.getElementById(
-      "lane-" + i
-    );
+    const lane = document.getElementById("lane-" + i);
 
     if (!lane) continue;
 
-    lane.querySelector(".team-name").textContent =
-      team.name;
+    lane.querySelector(".team-name").textContent = team.name;
 
     lane.querySelector(".score").textContent =
       team.score + " pts";
 
     lane.querySelector(".question").textContent =
-      "QUESTION " + team.question +
-      " / " + TOTAL_QUESTIONS;
+      "QUESTION " + team.question + " / " + TOTAL_QUESTIONS;
 
     lane.querySelector(".team-status").textContent =
       team.status;
@@ -773,7 +821,6 @@ function renderOcean() {
     const shrimp = lane.querySelector(".shrimp");
 
     const start = 115;
-
     const bottomPadding = 90;
 
     const availableDepth = Math.max(
@@ -785,56 +832,37 @@ function renderOcean() {
 
     shrimp.style.top =
       (start + progress * availableDepth) + "px";
-
   }
 
-  const scores = Object.values(teams)
-    .map(team => team.score);
-
-  const leader = Math.max(...scores);
+  const leader = Math.max(
+    ...Object.values(teams).map(team => team.score)
+  );
 
   document.getElementById("gameStatus").textContent =
-    "DEEPEST DIVE: " +
-    leader +
-    " / " +
-    MAX_SCORE +
-    " POINTS";
-
+    "DEEPEST DIVE: " + leader + " / " + MAX_SCORE + " POINTS";
 }
 
 /* RENDER ADMIN TABLE */
 
 function renderAdminTable() {
-
   for (let i = 1; i <= TEAM_COUNT; i++) {
-
     const team = teams[i];
-
-    const row = document.getElementById(
-      "admin-row-" + i
-    );
+    const row = document.getElementById("admin-row-" + i);
 
     if (!row) continue;
 
-    row.querySelector(
-      '[data-field="name"]'
-    ).textContent = team.name;
+    row.querySelector('[data-field="name"]').textContent =
+      team.name;
 
-    row.querySelector(
-      '[data-field="question"]'
-    ).textContent =
+    row.querySelector('[data-field="question"]').textContent =
       team.question + " / " + TOTAL_QUESTIONS;
 
-    row.querySelector(
-      '[data-field="score"]'
-    ).textContent = team.score + " pts";
+    row.querySelector('[data-field="score"]').textContent =
+      team.score + " pts";
 
-    const pill = row.querySelector(
-      '[data-field="status"]'
-    );
+    const pill = row.querySelector('[data-field="status"]');
 
     pill.textContent = team.status;
-
     pill.className = "status-pill";
 
     if (team.status === "Submitted") {
@@ -844,20 +872,14 @@ function renderAdminTable() {
     if (team.status === "Finished") {
       pill.classList.add("finished");
     }
-
   }
-
 }
 
 /* RENDER SUMMARY */
 
 function renderSummary() {
-
   const values = Object.values(teams);
-
-  const scores = values.map(
-    team => team.score
-  );
+  const scores = values.map(team => team.score);
 
   const finished = values.filter(
     team => team.status === "Finished"
@@ -866,198 +888,283 @@ function renderSummary() {
   const highest = Math.max(...scores);
 
   const average = Math.round(
-    scores.reduce((a, b) => a + b, 0) /
-    TEAM_COUNT
+    scores.reduce((a, b) => a + b, 0) / TEAM_COUNT
   );
 
-  document.getElementById(
-    "completedTeams"
-  ).textContent = finished;
+  document.getElementById("completedTeams").textContent =
+    finished;
 
-  document.getElementById(
-    "highestScore"
-  ).textContent = highest;
+  document.getElementById("highestScore").textContent =
+    highest;
 
-  document.getElementById(
-    "averageScore"
-  ).textContent = average;
-
+  document.getElementById("averageScore").textContent =
+    average;
 }
 
 function renderAll() {
-
   renderOcean();
-
   renderAdminTable();
-
   renderSummary();
-
 }
 
-/* SWITCH VIEWS */
+/* AUDIENCE MODE */
+
+let audienceMode = new URLSearchParams(
+  window.location.search
+).get("view") === "audience";
 
 function setAudienceMode(enabled) {
-
   audienceMode = enabled;
 
-  document.getElementById(
-    "adminPanel"
-  ).hidden = audienceMode;
+  document.getElementById("adminPanel").hidden = enabled;
+  document.getElementById("audienceButton").hidden = enabled;
+  document.getElementById("adminButton").hidden = !enabled;
 
-  document.getElementById(
-    "audienceButton"
-  ).hidden = audienceMode;
+  const url = new URL(window.location.href);
 
-  document.getElementById(
-    "adminButton"
-  ).hidden = !audienceMode;
-
-  const url = new URL(
-    window.location.href
-  );
-
-  if (audienceMode) {
-
-    url.searchParams.set(
-      "view",
-      "audience"
-    );
-
+  if (enabled) {
+    url.searchParams.set("view", "audience");
   } else {
-
     url.searchParams.delete("view");
-
   }
 
   history.replaceState({}, "", url);
 
   renderOcean();
-
 }
 
-document.getElementById(
-  "audienceButton"
-).addEventListener("click", () => {
+document.getElementById("audienceButton")
+  .addEventListener("click", () => setAudienceMode(true));
 
-  setAudienceMode(true);
+document.getElementById("adminButton")
+  .addEventListener("click", () => setAudienceMode(false));
 
-});
+window.addEventListener("resize", renderOcean);
 
-document.getElementById(
-  "adminButton"
-).addEventListener("click", () => {
+/* REALTIME DATABASE LISTENER */
 
-  setAudienceMode(false);
+function startListening() {
+  if (unsubscribeTeams) {
+    unsubscribeTeams();
+    unsubscribeTeams = null;
+  }
 
-});
-
-window.addEventListener(
-  "resize",
-  renderOcean
-);
-
-/* FIREBASE CONNECTION */
-
-async function connectFirebase() {
-
-  const badge = document.getElementById(
-    "connectionBadge"
-  );
-
-  const message = document.getElementById(
-    "connectionMessage"
-  );
-
+  connected = false;
   badge.textContent = "CONNECTING...";
+
+  unsubscribeTeams = onValue(
+    ref(db, ROOM + "/teams"),
+
+    snapshot => {
+      const incoming = snapshot.val() || {};
+
+      for (let i = 1; i <= TEAM_COUNT; i++) {
+        teams[i] = incoming[i]
+          ? normalizeTeam(incoming[i], i)
+          : defaultTeam(i);
+      }
+
+      connected = true;
+      badge.textContent = "LIVE CONNECTED";
+
+      connectionMessage.textContent =
+        "Firebase connected. Monitoring all seven grades. " +
+        "Scores update automatically as players submit answers.";
+
+      renderAll();
+    },
+
+    error => {
+      connected = false;
+      badge.textContent = "CONNECTION ERROR";
+      connectionMessage.textContent =
+        "Firebase: " + error.message;
+      console.error(error);
+    }
+  );
+}
+
+/* HOST AUTHENTICATION STATE */
+
+onAuthStateChanged(auth, async user => {
+
+  if (!user) {
+    loginForm.hidden = false;
+    hostSignedIn.hidden = true;
+    resetArea.hidden = true;
+
+    if (unsubscribeTeams) {
+      unsubscribeTeams();
+      unsubscribeTeams = null;
+    }
+
+    try {
+      await signInAnonymously(auth);
+    } catch (error) {
+      badge.textContent = "AUTH ERROR";
+      connectionMessage.textContent = error.message;
+    }
+
+    return;
+  }
+
+  const isHostSession = !user.isAnonymous;
+
+  loginForm.hidden = isHostSession;
+  hostSignedIn.hidden = !isHostSession;
+  resetArea.hidden = !isHostSession;
+
+  if (isHostSession) {
+    document.getElementById("hostIdentity").textContent =
+      "SIGNED IN: " + (user.email || "Host account");
+
+    setHostMessage(
+      "Signed in. Firebase will verify your host permissions " +
+      "before allowing a reset."
+    );
+  } else {
+    setHostMessage(
+      "Host login required to reset the competition."
+    );
+  }
+
+  startListening();
+});
+
+/* HOST LOGIN */
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (busy) return;
+
+  busy = true;
+
+  const loginButton = document.getElementById("loginButton");
+  loginButton.disabled = true;
+
+  const email = document.getElementById("hostEmail").value.trim();
+  const password = document.getElementById("hostPassword").value;
+
+  setHostMessage("Signing in...");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+
+    document.getElementById("hostPassword").value = "";
+
+    setHostMessage(
+      "Signed in. You can now reset the competition."
+    );
+  } catch (error) {
+    setHostMessage(
+      "Host login failed: " + error.message
+    );
+  } finally {
+    busy = false;
+    loginButton.disabled = false;
+  }
+});
+
+/* HOST LOGOUT */
+
+document.getElementById("hostLogout")
+  .addEventListener("click", async () => {
+
+    if (busy) return;
+
+    try {
+      await signOut(auth);
+      setHostMessage("Host signed out.");
+    } catch (error) {
+      setHostMessage("Sign-out failed: " + error.message);
+    }
+  });
+
+/* RESET ENTIRE COMPETITION */
+
+resetButton.addEventListener("click", async () => {
+
+  if (busy) return;
+
+  const user = auth.currentUser;
+
+  if (!user || user.isAnonymous) {
+    setHostMessage("Please sign in as the host.");
+    return;
+  }
+
+  if (!connected) {
+    setHostMessage(
+      "Firebase is not connected. Reset cancelled."
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "RESET ENTIRE COLLEGE DIVE GAME?\n\n" +
+    "This will erase all seven team scores and release " +
+    "all grade registrations.\n\n" +
+    "All shrimp will return to the surface.\n\n" +
+    "Only proceed if every player has stopped playing."
+  );
+
+  if (!confirmed) return;
+
+  busy = true;
+  resetButton.disabled = true;
+
+  setHostMessage("Resetting the competition...");
 
   try {
 
-    const app = initializeApp(
-      firebaseConfig
-    );
+    /*
+      Atomic multipath update.
 
-    const auth = getAuth(app);
+      Deletes only:
+      college-dive-test/claims
+      college-dive-test/teams
 
-    await signInAnonymously(auth);
+      Other Firebase project data remains untouched.
+    */
 
-    const database = getDatabase(app);
-
-    const teamsReference = ref(
-      database,
-      GAME_ROOM + "/teams"
-    );
-
-    onValue(
-
-      teamsReference,
-
-      snapshot => {
-
-        const incoming = snapshot.val() || {};
-
-        for (let i = 1; i <= TEAM_COUNT; i++) {
-
-          teams[i] = incoming[i]
-            ? normalizeTeam(incoming[i], i)
-            : normalizeTeam({}, i);
-
-        }
-
-        badge.textContent =
-          "LIVE CONNECTED";
-
-        message.textContent =
-          "Connected to Firebase. Monitoring all " +
-          TEAM_COUNT +
-          " grade-level teams. Scores update " +
-          "automatically when player devices " +
-          "send new results.";
-
-        renderAll();
-
-      },
-
-      error => {
-
-        badge.textContent =
-          "CONNECTION ERROR";
-
-        message.textContent =
-          "Firebase connection error: " +
-          error.message;
-
-        console.error(error);
-
+    await update(
+      ref(db, ROOM),
+      {
+        claims: null,
+        teams: null
       }
+    );
 
+    setHostMessage(
+      "SUCCESS! All team scores and registrations " +
+      "have been cleared. The competition is ready " +
+      "for seven new players."
     );
 
   } catch (error) {
 
-    badge.textContent =
-      "CONNECTION ERROR";
-
-    message.textContent =
-      "Unable to connect: " +
-      error.message;
+    setHostMessage(
+      "RESET FAILED: " + error.message +
+      ". Verify that your host UID matches " +
+      "the UID in Firebase security rules."
+    );
 
     console.error(error);
 
+  } finally {
+    busy = false;
+    resetButton.disabled = false;
   }
 
-}
+});
 
 /* INITIALIZE */
 
 createOcean();
-
 createAdminTable();
-
 renderAll();
-
 setAudienceMode(audienceMode);
-
-connectFirebase();
 
 </script>
 
